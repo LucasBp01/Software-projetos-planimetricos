@@ -22,7 +22,7 @@ class App(tk.Tk):
         bar.pack(fill="x")
         for i,(label,fn) in enumerate([("Novo",self.new),("Abrir",self.open),("Salvar",self.save),
                          ("Importar KML/KMZ",self.import_kml),("Calcular",self.calc),("Validar",self.validate_topography),
-                         ("Prévia da planta",self.preview_plan),("Prévia do memorial",self.preview_memorial),("Folha",self.sheet_settings),("Editor da prancha",self.edit_sheet),("Exportar DXF",self.export_cad),("Exportar PDFs",self.export)]):
+                         ("Prévia da planta",self.preview_plan),("Prévia do memorial",self.preview_memorial),("Folha",self.sheet_settings),("Camadas",self.edit_layers),("Editor da prancha",self.edit_sheet),("Exportar DXF",self.export_cad),("Exportar PDFs",self.export)]):
             ttk.Button(bar,text=label,command=lambda f=fn:self.run(f)).grid(row=i//5,column=i%5,sticky="ew",padx=3,pady=2)
         for column in range(5):
             bar.columnconfigure(column,weight=1)
@@ -339,6 +339,28 @@ class App(tk.Tk):
             except ValueError as e:
                 messagebox.showerror("Escala",str(e),parent=win)
         ttk.Button(frame,text="Aplicar",command=apply).pack(fill="x",pady=(12,0))
+
+    def edit_layers(self):
+        from sheet_blocks import LAYERS
+        self.collect()
+        win=tk.Toplevel(self)
+        win.title("Camadas da planta")
+        win.transient(self)
+        win.grab_set()
+        frame=ttk.Frame(win,padding=16)
+        frame.pack(fill="both",expand=True)
+        variables={}
+        for key,label in LAYERS.items():
+            variables[key]=tk.BooleanVar(value=self.project.layer_visibility.get(key,True))
+            ttk.Checkbutton(frame,text=label,variable=variables[key]).pack(anchor="w")
+        def apply():
+            self.project=replace(self.project,layer_visibility={k:v.get() for k,v in variables.items()})
+            win.destroy()
+        def show_all():
+            for var in variables.values():
+                var.set(True)
+        ttk.Button(frame,text="Mostrar todas",command=show_all).pack(fill="x",pady=(10,0))
+        ttk.Button(frame,text="Aplicar",command=apply).pack(fill="x",pady=4)
 
     def edit_sheet(self):
         from sheet_editor import SheetEditor

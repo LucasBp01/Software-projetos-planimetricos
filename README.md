@@ -121,3 +121,10 @@ quando presente. **Aplicar** salva as posições no projeto. **Restaurar**
 recupera a disposição padrão. O editor verifica margens e sobreposição
 entre blocos e com a região do terreno. Consulte a prévia de impressão
 para conferir a composição final.
+
+## Camadas da planta
+
+Em **Camadas**, controle a visibilidade do contorno, vértices, hachura,
+cotas, norte e escala, quadros, carimbo e imagem. As escolhas são salvas
+no projeto e aplicadas à prévia e ao PDF. Ocultar quadros também remove
+as folhas anexas de segmentos da planta.

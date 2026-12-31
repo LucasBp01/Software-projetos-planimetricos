@@ -1,18 +1,25 @@
 """Caixas de composição em milímetros, com origem no canto inferior esquerdo."""
 from layout import SHEETS, resolve
 
+LAYERS={"terrain":"Contorno","vertices":"Vértices","hatch":"Hachura",
+        "dimensions":"Cotas","north":"Norte e escala","table":"Quadros",
+        "stamp":"Carimbo","image":"Imagem"}
+
+def visible(project,key):
+    return project.layer_visibility.get(key,True)
+
 def blocks(project):
     sheet,_=resolve(project)
     w,h=SHEETS[sheet]
     left=w-190
-    top=h-(97 if project.aerial_image else 22)
+    top=h-(97 if project.aerial_image and visible(project,"image") else 22)
     n=min(8,len(project.vertices))
     table_height=31+10*n+(5 if len(project.vertices)>8 else 0)
     result={"table":(left+2,top-table_height,174,table_height),
             "stamp":(left,12,178,72)}
     if project.aerial_image:
         result["image"]=(left+2,h-90,174,70)
-    return result
+    return {k:v for k,v in result.items() if visible(project,k)}
 
 def moved_box(project,key,box):
     dx,dy=project.sheet_offsets.get(key,[0,0])

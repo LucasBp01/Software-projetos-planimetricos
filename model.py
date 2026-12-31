@@ -30,6 +30,7 @@ class Project:
     memorial_edit: list = field(default_factory=list)
     memorial_fingerprint: str = ""
     sheet_offsets: dict = field(default_factory=dict)
+    layer_visibility: dict = field(default_factory=dict)
 
     @property
     def epsg(self):
