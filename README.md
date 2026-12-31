@@ -35,3 +35,9 @@ Com as dependências instaladas, execute `python -m unittest -v`.
 - `importer.py` leitura KML/KMZ e projeção
 - `documents.py` geração de PDFs
 - `test_model.py` testes automatizados
+
+## Mapa do terreno
+
+Abra a aba **Mapa do terreno** para visualizar os vértices. Use a roda para zoom,
+o botão direito para mover e clique em um vértice para editá-lo. A aba carrega
+os dados atuais ao ser aberta. O botão Atualizar recarrega a geometria.

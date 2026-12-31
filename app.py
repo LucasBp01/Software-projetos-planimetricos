@@ -1,6 +1,7 @@
 import tkinter as tk
 from tkinter import ttk, filedialog, messagebox, simpledialog
 import csv, io
+from terrain_view import TerrainView
 from model import Project, Vertex, sample, calculate
 from importer import read_kml, project_points
 from documents import memorial, plan, num
@@ -37,7 +38,37 @@ class App(tk.Tk):
         self.points.pack(fill="both",expand=True,pady=8)
         self.result=tk.StringVar()
         ttk.Label(geo,textvariable=self.result,wraplength=900).pack(anchor="w")
+        self.view=TerrainView(tabs,self.current_project,self.edit_vertex)
+        tabs.add(self.view,text="Mapa do terreno")
+        tabs.bind("<<NotebookTabChanged>>",lambda e:self.run(self.refresh_view) if tabs.select()==str(self.view) else None)
         self.load_fields()
+
+    def current_project(self):
+        return self.project
+
+    def refresh_view(self):
+        self.collect()
+        self.view.refresh()
+
+    def edit_vertex(self,index):
+        if index>=len(self.project.vertices):
+            return
+        v=self.project.vertices[index]
+        name=simpledialog.askstring("Vértice","Código",initialvalue=v.name,parent=self)
+        if name is None:
+            return
+        e=simpledialog.askfloat("Vértice","Coordenada E",initialvalue=v.e,parent=self)
+        if e is None:
+            return
+        n=simpledialog.askfloat("Vértice","Coordenada N",initialvalue=v.n,parent=self)
+        if n is None:
+            return
+        neighbor=simpledialog.askstring("Vértice","Confrontante do lado seguinte",initialvalue=v.neighbor,parent=self)
+        if neighbor is None:
+            return
+        self.project.vertices[index]=Vertex(name,e,n,neighbor)
+        self.load_fields()
+        self.view.refresh()
 
     def run(self,fn):
         try:
