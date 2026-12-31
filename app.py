@@ -22,7 +22,7 @@ class App(tk.Tk):
         bar.pack(fill="x")
         for i,(label,fn) in enumerate([("Novo",self.new),("Abrir",self.open),("Salvar",self.save),
                          ("Importar KML/KMZ",self.import_kml),("Importar CSV/TXT",self.import_table),("Calcular",self.calc),("Validar",self.validate_topography),
-                         ("Prévia da planta",self.preview_plan),("Prévia do memorial",self.preview_memorial),("Folha",self.sheet_settings),("Camadas",self.edit_layers),("Editor da prancha",self.edit_sheet),("Exportar DXF",self.export_cad),("Exportar PDFs",self.export)]):
+                         ("Prévia da planta",self.preview_plan),("Prévia do memorial",self.preview_memorial),("Folha",self.sheet_settings),("Camadas",self.edit_layers),("Editor da prancha",self.edit_sheet),("Exportar Word",self.export_word),("Exportar DXF",self.export_cad),("Exportar PDFs",self.export)]):
             ttk.Button(bar,text=label,command=lambda f=fn:self.run(f)).grid(row=i//5,column=i%5,sticky="ew",padx=3,pady=2)
         for column in range(5):
             bar.columnconfigure(column,weight=1)
@@ -413,6 +413,19 @@ class App(tk.Tk):
         def apply(offsets):
             self.project=replace(self.project,sheet_offsets=offsets)
         SheetEditor(self,self.project,apply)
+
+    def export_word(self):
+        from word_export import export_memorial_docx
+        self.collect()
+        calculate(self.project)
+        if memorial_stale(self.project):
+            if not messagebox.askyesno("Memorial desatualizado",
+                    "Os dados mudaram. Exportar o memorial regenerado?",parent=self):
+                return
+        path=filedialog.asksaveasfilename(defaultextension=".docx",filetypes=[("Word","*.docx")])
+        if path:
+            export_memorial_docx(self.project,path)
+            messagebox.showinfo("Word","Memorial Word exportado.",parent=self)
 
     def export_cad(self):
         from cad_export import export_dxf

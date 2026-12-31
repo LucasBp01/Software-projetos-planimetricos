@@ -174,3 +174,10 @@ usa 1,0 mm em A0/A1 e 0,7 mm em A2/A3. O editor respeita esses limites.
 O memorial A4 adota 30 mm à esquerda e no topo e 20 mm à direita e embaixo,
 como modelo de anverso. Exigências específicas do órgão receptor podem variar.
 A aplicação dessas margens não certifica conformidade integral com a norma.
+
+## Memorial em Word
+
+**Exportar Word** salva o memorial editável em DOCX, usando os mesmos dados
+e a revisão do memorial utilizados no PDF. **Exportar PDFs** continua a
+gerar a planta e o memorial em PDF. A opção **Exportar DXF** gera a planta
+CAD em metros. A exportação DWG direta ainda não está disponível.

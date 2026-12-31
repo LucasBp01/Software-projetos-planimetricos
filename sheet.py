@@ -138,7 +138,7 @@ def draw_sheet(p,path,area,per,sides,number):
         c.drawPath(arrow,fill=1,stroke=1)
         c.setFillColorRGB(.15,.20,.23)
         c.setFont("Helvetica",9)
-        c.drawString(25*mm,22*mm,f"Escala 1:{scale}  |  Norte de quadrícula")
+        c.drawString(25*mm,22*mm,f"Escala 1:{scale}")
         length=20*mm
         for i in range(4):
             c.setFillColorRGB(*((.15,.20,.23) if i%2==0 else (1,1,1)))
