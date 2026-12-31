@@ -26,6 +26,7 @@ class Project:
     show_hatch: bool = True
     show_dimensions: bool = True
     plan_scale: int = 0
+    sheet_size: str = "auto"
 
     @property
     def epsg(self):

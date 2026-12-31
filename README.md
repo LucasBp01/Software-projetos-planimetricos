@@ -69,3 +69,19 @@ gravadas com precisão de milímetros durante o arraste.
 **Prévia do memorial** exibe o mesmo conteúdo usado na exportação PDF.
 Áreas, perímetro e distâncias incluem valores por extenso. A prévia é
 somente para leitura e acompanha os dados atuais do projeto.
+
+## Formatos e escala da planta
+
+Em **Folha**, escolha automático ou A3, A2, A1 e A0. A escala pode ser
+automática ou informada como denominador, por exemplo 500 para 1:500.
+**Usar sugestão** aplica o formato e a escala recomendados.
+
+A recomendação considera a extensão do contorno, o espaço útil de desenho
+e o menor segmento impresso. Prefere o menor formato que permita escala até
+1:5000 e segmentos de pelo menos 12 mm. Para terrenos maiores ou mais densos,
+prioriza a legibilidade do menor segmento. A recomendação é uma heurística
+e deve ser conferida na prévia do PDF.
+
+Textos e linhas são dimensionados em unidades de impressão. As cotas acompanham
+a geometria na escala escolhida e usam tamanhos de letra limitados para manter
+a leitura. Escalas que não cabem são recusadas. Os formatos são horizontais.

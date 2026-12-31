@@ -4,6 +4,7 @@ import csv, io
 import base64
 from dataclasses import replace
 from PIL import Image
+from layout import SHEETS, suggest, resolve
 from terrain_view import TerrainView
 from model import Project, Vertex, sample, calculate
 from importer import read_kml, project_points
@@ -203,7 +204,7 @@ class App(tk.Tk):
     def sheet_settings(self):
         self.collect()
         win=tk.Toplevel(self)
-        win.title("Personalizar folha A3")
+        win.title("Personalizar folha")
         win.transient(self)
         win.grab_set()
         frame=ttk.Frame(win,padding=16)
@@ -211,12 +212,36 @@ class App(tk.Tk):
         hatch=tk.BooleanVar(value=self.project.show_hatch)
         dims=tk.BooleanVar(value=self.project.show_dimensions)
         scale=tk.StringVar(value=str(self.project.plan_scale or ""))
+        sheet=tk.StringVar(value=self.project.sheet_size)
+        recommendation=tk.StringVar()
+        def recommend(*args):
+            try:
+                n=int(scale.get()) if scale.get().strip() else 0
+                if n<0: raise ValueError("Escala inválida.")
+                name,den=suggest(self.project.vertices,n)
+                recommendation.set(f"Sugestão: {name} em 1:{den}")
+            except ValueError as e:
+                recommendation.set(str(e))
+        scale.trace_add("write",recommend)
         image=[self.project.aerial_image]
         status=tk.StringVar(value="Imagem carregada" if image[0] else "Sem imagem")
         ttk.Checkbutton(frame,text="Mostrar hachura",variable=hatch).pack(anchor="w")
         ttk.Checkbutton(frame,text="Mostrar cotas",variable=dims).pack(anchor="w")
         ttk.Label(frame,text="Denominador da escala (vazio = automático)").pack(anchor="w",pady=(10,0))
         ttk.Entry(frame,textvariable=scale).pack(fill="x")
+        ttk.Label(frame,text="Formato da folha").pack(anchor="w",pady=(10,0))
+        ttk.Combobox(frame,textvariable=sheet,values=("auto",*SHEETS),state="readonly").pack(fill="x")
+        recommend()
+        ttk.Label(frame,textvariable=recommendation).pack(anchor="w",pady=5)
+        def use_suggestion():
+            try:
+                n=int(scale.get()) if scale.get().strip() else 0
+                name,den=suggest(self.project.vertices,n)
+                sheet.set(name)
+                scale.set(str(den))
+            except ValueError as e:
+                messagebox.showerror("Folha",str(e),parent=win)
+        ttk.Button(frame,text="Usar sugestão",command=use_suggestion).pack(fill="x")
         def choose():
             path=filedialog.askopenfilename(parent=win,filetypes=[("Imagens","*.jpg *.jpeg *.png")])
             if not path:
@@ -242,8 +267,10 @@ class App(tk.Tk):
                 n=int(scale.get()) if scale.get().strip() else 0
                 if n<0:
                     raise ValueError("A escala deve ser positiva ou automática.")
-                self.project=replace(self.project,show_hatch=hatch.get(),show_dimensions=dims.get(),
-                                     plan_scale=n,aerial_image=image[0])
+                candidate=replace(self.project,show_hatch=hatch.get(),show_dimensions=dims.get(),
+                                  plan_scale=n,sheet_size=sheet.get(),aerial_image=image[0])
+                resolve(candidate)
+                self.project=candidate
                 win.destroy()
             except ValueError as e:
                 messagebox.showerror("Escala",str(e),parent=win)
