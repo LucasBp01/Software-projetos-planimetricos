@@ -6,7 +6,7 @@ from reportlab.lib.units import mm
 from reportlab.lib.utils import simpleSplit, ImageReader
 from reportlab.pdfgen import canvas
 from reportlab.pdfbase.pdfmetrics import stringWidth
-from layout import SHEETS, drawing_box, resolve
+from layout import SHEETS, drawing_box, resolve, sheet_factor, table_top_mm
 from label_layout import place_dimensions
 from sheet_blocks import validate_offsets, visible
 from visual_style import schedule, stamp, interior_label
@@ -65,20 +65,23 @@ def draw_sheet(p,path,area,per,sides,number):
     sheet,scale=resolve(p)
     w,h=(v*mm for v in SHEETS[sheet])
     c=canvas.Canvas(str(path),pagesize=(w,h))
+    f=sheet_factor(sheet)
+    c.scale(f,f)
+    w,h=w/f,h/f
     c.setTitle(p.title)
     c.setStrokeColorRGB(.18,.25,.28)
     # NBR 16752:2020, Tabela 4, formatos A0 a A3.
     c.setLineWidth(1.0 if sheet in ("A0","A1") else .7)
-    c.rect(20*mm,10*mm,w-30*mm,h-20*mm)
+    c.rect(20*mm/f,10*mm/f,w-30*mm/f,h-20*mm/f)
     divider=w-190*mm
     c.setLineWidth(.5)
-    c.line(divider,10*mm,divider,h-10*mm)
-    x0,y0,bw,bh=(v*mm for v in drawing_box(sheet))
+    c.line(divider,10*mm/f,divider,h-10*mm/f)
+    x0,y0,bw,bh=(v*mm/f for v in drawing_box(sheet))
     es=[v.e for v in p.vertices]
     ns=[v.n for v in p.vertices]
     cx=(min(es)+max(es))/2
     cy=(min(ns)+max(ns))/2
-    k=1000*mm/scale
+    k=1000*mm/(scale*f)
     pts=[(x0+bw/2+(v.e-cx)*k,y0+bh/2+(v.n-cy)*k) for v in p.vertices]
     shape=c.beginPath()
     shape.moveTo(*pts[0])
@@ -146,14 +149,14 @@ def draw_sheet(p,path,area,per,sides,number):
         c.setFillColorRGB(.15,.20,.23)
         c.setFont("Helvetica",6)
         c.drawString(46*mm,17*mm,f"{scale*0.02:g} m")
-    left,right=divider,w-10*mm
+    left,right=divider,w-10*mm/f
     def begin_block(key):
         c.saveState()
         dx,dy=p.sheet_offsets.get(key,(0,0))
-        c.translate(dx*mm,dy*mm)
+        c.translate(dx*mm/f,dy*mm/f)
     def end_block():
         c.restoreState()
-    table_top=h-22*mm
+    table_top=table_top_mm(sheet,bool(p.aerial_image and visible(p,"image")),len(p.vertices))*mm/f
     if p.aerial_image and visible(p,"image"):
         begin_block("image")
         image=ImageReader(io.BytesIO(base64.b64decode(p.aerial_image)))
@@ -161,14 +164,14 @@ def draw_sheet(p,path,area,per,sides,number):
                     preserveAspectRatio=True,anchor="c",mask="auto")
         c.setFont("Helvetica",8)
         end_block()
-        table_top=h-133*mm
+        table_top=table_top_mm(sheet,True,len(p.vertices))*mm/f
     if visible(p,"table"):
         begin_block("table")
         schedule(c,left+2*mm,table_top,right-left-2*mm,p.vertices,sides,number,p.crs_label)
         end_block()
     if visible(p,"stamp"):
         begin_block("stamp")
-        stamp(c,left,10*mm,right-left,86*mm,p,area,per,scale,sheet,number)
+        stamp(c,left,10*mm/f,right-left,(96-10/f)*mm,p,area,per,scale,sheet,number)
         end_block()
     if not visible(p,"table"):
         c.save()

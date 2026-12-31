@@ -205,3 +205,10 @@ python -m pip install pyinstaller
 
 O resultado fica em `build-installer/setup/`. É possível informar o caminho
 do compilador com o parâmetro `-InnoCompiler`.
+
+## Composição e confrontantes
+
+A disposição da planta escala com o formato da folha. Em **Folha**, os
+botões de formato aplicam a escala de encaixe correspondente. Em
+**Confrontantes**, selecione segmentos e informe ou reutilize o nome do
+confrontante. A edição também está disponível pelo mapa.

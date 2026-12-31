@@ -1,5 +1,5 @@
 """Caixas de composição em milímetros, com origem no canto inferior esquerdo."""
-from layout import SHEETS, resolve
+from layout import SHEETS, resolve, sheet_factor, table_top_mm
 
 LAYERS={"terrain":"Contorno","vertices":"Vértices","hatch":"Hachura",
         "dimensions":"Cotas","north":"Norte e escala","table":"Quadros",
@@ -11,14 +11,15 @@ def visible(project,key):
 def blocks(project):
     sheet,_=resolve(project)
     w,h=SHEETS[sheet]
-    left=w-190
-    top=h-(133 if project.aerial_image and visible(project,"image") else 22)
+    f=sheet_factor(sheet)
+    left=w-190*f
+    top=table_top_mm(sheet,bool(project.aerial_image and visible(project,"image")),len(project.vertices))
     n=min(8,len(project.vertices))
-    table_height=14+4.2*n+(5 if len(project.vertices)>8 else 0)
-    result={"table":(left+2,top-table_height,174,table_height),
-            "stamp":(left,10,180,86)}
+    table_height=(14+4.2*n+(4 if len(project.vertices)>8 else 0))*f
+    result={"table":(left+2*f,top-table_height,188*f-10,table_height),
+            "stamp":(left,10,190*f-10,96*f-10)}
     if project.aerial_image:
-        result["image"]=(left+2,h-116,174,100)
+        result["image"]=(left+4*f,h-112*f,186*f-10,96*f)
     return {k:v for k,v in result.items() if visible(project,k)}
 
 def moved_box(project,key,box):

@@ -4,7 +4,7 @@ import csv, io
 import base64
 from dataclasses import replace
 from PIL import Image
-from layout import SHEETS, suggest, resolve
+from layout import SHEETS, suggest, resolve, scale_options
 from terrain_view import TerrainView
 from model import Project, Vertex, sample, calculate
 from importer import read_kml, project_points
@@ -22,7 +22,7 @@ class App(tk.Tk):
         bar.pack(fill="x")
         for i,(label,fn) in enumerate([("Novo",self.new),("Abrir",self.open),("Salvar",self.save),
                          ("Importar KML/KMZ",self.import_kml),("Importar CSV/TXT",self.import_table),("Calcular",self.calc),("Validar",self.validate_topography),
-                         ("Prévia da planta",self.preview_plan),("Prévia do memorial",self.preview_memorial),("Folha",self.sheet_settings),("Camadas",self.edit_layers),("Editor da prancha",self.edit_sheet),("Exportar Word",self.export_word),("Exportar DXF",self.export_cad),("Exportar PDFs",self.export)]):
+                         ("Prévia da planta",self.preview_plan),("Prévia do memorial",self.preview_memorial),("Folha",self.sheet_settings),("Confrontantes",self.confrontantes),("Camadas",self.edit_layers),("Editor da prancha",self.edit_sheet),("Exportar Word",self.export_word),("Exportar DXF",self.export_cad),("Exportar PDFs",self.export)]):
             ttk.Button(bar,text=label,command=lambda f=fn:self.run(f)).grid(row=i//5,column=i%5,sticky="ew",padx=3,pady=2)
         for column in range(5):
             bar.columnconfigure(column,weight=1)
@@ -350,6 +350,12 @@ class App(tk.Tk):
             except ValueError as e:
                 messagebox.showerror("Folha",str(e),parent=win)
         ttk.Button(frame,text="Usar sugestão",command=use_suggestion).pack(fill="x")
+        options=scale_options(self.project.vertices)
+        ttk.Label(frame,text="Escalas de encaixe por formato").pack(anchor="w",pady=(8,0))
+        for name,den in options:
+            ttk.Button(frame,text=f"{name}  ·  1:{den}",
+                       command=lambda n=name,d=den:(sheet.set(n),scale.set(str(d)))).pack(fill="x")
+
         def choose():
             path=filedialog.askopenfilename(parent=win,filetypes=[("Imagens","*.jpg *.jpeg *.png")])
             if not path:
@@ -383,6 +389,59 @@ class App(tk.Tk):
             except ValueError as e:
                 messagebox.showerror("Escala",str(e),parent=win)
         ttk.Button(frame,text="Aplicar",command=apply).pack(fill="x",pady=(12,0))
+
+    def confrontantes(self):
+        self.collect()
+        if len(self.project.vertices)<3:
+            raise ValueError("Cadastre pelo menos três vértices.")
+        win=tk.Toplevel(self)
+        win.title("Confrontantes por segmento")
+        win.geometry("760x480")
+        win.transient(self)
+        win.grab_set()
+        frame=ttk.Frame(win,padding=12)
+        frame.pack(fill="both",expand=True)
+        ttk.Label(frame,text="Selecione um ou mais segmentos e informe o confrontante.").pack(anchor="w")
+        tree=ttk.Treeview(frame,columns=("side","neighbor"),show="headings",selectmode="extended")
+        tree.heading("side",text="Segmento")
+        tree.heading("neighbor",text="Confrontante")
+        tree.column("side",width=150)
+        tree.column("neighbor",width=500)
+        tree.pack(fill="both",expand=True,pady=8)
+        vertices=self.project.vertices.copy()
+        for i,a in enumerate(vertices):
+            b=vertices[(i+1)%len(vertices)]
+            tree.insert("","end",iid=str(i),values=(a.name+" - "+b.name,a.neighbor or "A informar"))
+        value=tk.StringVar()
+        choices=sorted({v.neighbor for v in vertices if v.neighbor})
+        entry=ttk.Combobox(frame,textvariable=value,values=choices)
+        entry.pack(fill="x")
+        dirty=[False]
+        value.trace_add("write",lambda *args:dirty.__setitem__(0,True))
+        def select(event=None):
+            selected=tree.selection()
+            value.set(vertices[int(selected[0])].neighbor if len(selected)==1 else "")
+            dirty[0]=False
+        tree.bind("<<TreeviewSelect>>",select)
+        def assign():
+            for item in tree.selection():
+                i=int(item)
+                vertices[i]=replace(vertices[i],neighbor=value.get().strip())
+                tree.set(item,"neighbor",vertices[i].neighbor or "A informar")
+            dirty[0]=False
+        def apply():
+            if dirty[0]:
+                assign()
+            self.project=replace(self.project,vertices=vertices)
+            self.move_history.clear()
+            self.load_fields()
+            self.view.sync()
+            win.destroy()
+        bar=ttk.Frame(frame)
+        bar.pack(fill="x",pady=8)
+        ttk.Button(bar,text="Aplicar aos selecionados",command=assign).pack(side="left")
+        ttk.Button(bar,text="Salvar confrontantes",command=apply).pack(side="right")
+        ttk.Button(bar,text="Cancelar",command=win.destroy).pack(side="right",padx=5)
 
     def edit_layers(self):
         from sheet_blocks import LAYERS
