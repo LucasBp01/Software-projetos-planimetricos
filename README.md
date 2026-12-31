@@ -1,0 +1,37 @@
+# GeoToolkit Planimétrico — versão inicial
+
+Aplicativo desktop Python para Windows. Cria projetos locais, calcula geometria UTM e exporta planta A3 e memorial A4 em PDF.
+
+## Iniciar
+
+Instale Python 3 com Tkinter e a opção de adicionar Python ao PATH. Abra `iniciar.bat`. Na primeira execução, o programa cria um ambiente virtual e instala as dependências pela internet.
+
+## Utilizar
+
+1. Abra o programa. O projeto inicial contém coordenadas de demonstração.
+2. Preencha os dados do projeto.
+3. Na aba de vértices, informe uma linha por ponto no formato `P1;208088.618;9635678.795;Confrontante do lado P1-P2`. A ordem define o perímetro e o último ponto fecha no primeiro.
+4. Alternativamente, importe um polígono KML/KMZ. A importação substitui os vértices e confrontantes da tela.
+5. Confira o fuso, calcule e salve o projeto JSON.
+6. Exporte os PDFs para a pasta desejada.
+
+## Escopo e limites
+
+- Suporta um contorno simples em SIRGAS 2000 / UTM, fusos 18 a 25 no hemisfério Sul.
+- A importação utiliza o anel externo de polígonos KML. Furos, linhas e contornos compostos exigem tratamento futuro.
+- Área e distâncias são planas em UTM. Os azimutes são de quadrícula.
+- A planta usa escala automática. O quadro completo de segmentos acompanha a planta em folhas adicionais.
+- A folha ainda não inclui imagem aérea, estradas desenhadas, cotas com ajuste automático de colisões ou carimbo personalizável.
+- Os PDFs são rascunhos para conferência pelo responsável técnico. A importação de KML não aumenta a precisão do levantamento.
+
+## Testes
+
+Com as dependências instaladas, execute `python -m unittest -v`.
+
+## Estrutura
+
+- `app.py` interface desktop
+- `model.py` dados e cálculos
+- `importer.py` leitura KML/KMZ e projeção
+- `documents.py` geração de PDFs
+- `test_model.py` testes automatizados
