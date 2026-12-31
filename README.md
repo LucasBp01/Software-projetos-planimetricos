@@ -99,3 +99,10 @@ Em **Prévia do memorial**, edite o texto e salve a edição. O projeto JSON
 preserva a revisão. Alterações nos dados do imóvel, nos vértices ou nas
 confrontações tornam a revisão desatualizada. Nesse caso, a exportação
 solicita confirmação para usar o texto regenerado.
+
+## Validação topográfica
+
+O botão **Validar** compara medidas de quadrícula e geodésicas no
+elipsoide do referencial, informa convergência meridiana e fator de escala
+por vértice e permite salvar o relatório TXT. Os avisos são verificações
+básicas e não certificam a precisão do levantamento.

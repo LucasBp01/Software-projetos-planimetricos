@@ -20,10 +20,12 @@ class App(tk.Tk):
         self.move_history=[]
         bar=ttk.Frame(self,padding=8)
         bar.pack(fill="x")
-        for label,fn in [("Novo",self.new),("Abrir",self.open),("Salvar",self.save),
-                         ("Importar KML/KMZ",self.import_kml),("Calcular",self.calc),
-                         ("Prévia da planta",self.preview_plan),("Prévia do memorial",self.preview_memorial),("Folha",self.sheet_settings),("Exportar PDFs",self.export)]:
-            ttk.Button(bar,text=label,command=lambda f=fn:self.run(f)).pack(side="left",padx=3)
+        for i,(label,fn) in enumerate([("Novo",self.new),("Abrir",self.open),("Salvar",self.save),
+                         ("Importar KML/KMZ",self.import_kml),("Calcular",self.calc),("Validar",self.validate_topography),
+                         ("Prévia da planta",self.preview_plan),("Prévia do memorial",self.preview_memorial),("Folha",self.sheet_settings),("Exportar PDFs",self.export)]):
+            ttk.Button(bar,text=label,command=lambda f=fn:self.run(f)).grid(row=i//5,column=i%5,sticky="ew",padx=3,pady=2)
+        for column in range(5):
+            bar.columnconfigure(column,weight=1)
         tabs=ttk.Notebook(self)
         tabs.pack(fill="both",expand=True,padx=10,pady=8)
         info=ttk.Frame(tabs,padding=15)
@@ -187,6 +189,25 @@ class App(tk.Tk):
         area,per,sides=calculate(self.project)
         self.result.set(f"Área {num(area)} m² | Perímetro {num(per)} m | "+
                         " • ".join(f"{s['a'].name}–{s['b'].name}: {s['gms']}, {num(s['distance'])} m" for s in sides))
+
+    def validate_topography(self):
+        from topography import inspect_project, format_report
+        self.collect()
+        report=format_report(inspect_project(self.project))
+        win=tk.Toplevel(self)
+        win.title("Validação topográfica")
+        win.geometry("850x620")
+        text=tk.Text(win,wrap="word",padx=14,pady=12,font=("Consolas",10))
+        text.pack(fill="both",expand=True)
+        text.insert("1.0",report)
+        text.configure(state="disabled")
+        def save_report():
+            path=filedialog.asksaveasfilename(parent=win,defaultextension=".txt",
+                                               filetypes=[("Texto","*.txt")])
+            if path:
+                from pathlib import Path
+                Path(path).write_text(report,encoding="utf-8")
+        ttk.Button(win,text="Salvar relatório TXT",command=lambda:self.run(save_report)).pack(pady=8)
 
     def preview_plan(self):
         import tempfile
