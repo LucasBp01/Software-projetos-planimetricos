@@ -45,7 +45,7 @@ class App(tk.Tk):
         self.points.pack(fill="both",expand=True,pady=8)
         self.result=tk.StringVar()
         ttk.Label(geo,textvariable=self.result,wraplength=900).pack(anchor="w")
-        self.view=TerrainView(tabs,self.current_project,self.edit_vertex,self.move_vertex,lambda:self.run(self.undo_move))
+        self.view=TerrainView(tabs,self.current_project,self.edit_vertex,self.move_vertex,lambda:self.run(self.undo_move),self.edit_neighbor)
         tabs.add(self.view,text="Mapa do terreno")
         tabs.bind("<<NotebookTabChanged>>",lambda e:self.run(self.refresh_view) if tabs.select()==str(self.view) else None)
         self.load_fields()
@@ -56,6 +56,31 @@ class App(tk.Tk):
     def refresh_view(self):
         self.collect()
         self.view.refresh()
+
+    def edit_neighbor(self,index):
+        if not 0<=index<len(self.project.vertices):
+            return
+        vertices=self.project.vertices
+        a,b=vertices[index],vertices[(index+1)%len(vertices)]
+        win=tk.Toplevel(self)
+        win.title(f"Confrontante {a.name} - {b.name}")
+        win.transient(self)
+        win.grab_set()
+        frame=ttk.Frame(win,padding=14)
+        frame.pack(fill="both",expand=True)
+        ttk.Label(frame,text="Digite ou selecione um confrontante existente").pack(anchor="w")
+        value=tk.StringVar(value=a.neighbor)
+        choices=sorted({v.neighbor for v in vertices if v.neighbor})
+        ttk.Combobox(frame,textvariable=value,values=choices,width=60).pack(fill="x",pady=8)
+        def apply():
+            updated=vertices.copy()
+            updated[index]=replace(a,neighbor=value.get().strip())
+            self.project=replace(self.project,vertices=updated)
+            self.load_fields()
+            self.view.sync()
+            win.destroy()
+        ttk.Button(frame,text="Aplicar",command=apply).pack(side="right")
+        ttk.Button(frame,text="Cancelar",command=win.destroy).pack(side="right",padx=5)
 
     def move_vertex(self,index,point):
         vertices=self.project.vertices.copy()

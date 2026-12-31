@@ -2,13 +2,16 @@ import tkinter as tk
 from tkinter import ttk
 import math
 from dataclasses import replace
+from segment_selection import nearest_segment
 
 class TerrainView(ttk.Frame):
-    def __init__(self, parent, get_project, on_edit, on_move, on_undo):
+    def __init__(self, parent, get_project, on_edit, on_move, on_undo, on_neighbor):
         super().__init__(parent)
         self.get_project=get_project
         self.on_edit=on_edit
         self.on_move=on_move
+        self.on_neighbor=on_neighbor
+        self.selected_side=None
         self.moving=None
         self.preview=None
         self.scale=1
@@ -20,6 +23,7 @@ class TerrainView(ttk.Frame):
         ttk.Button(tools,text="Atualizar",command=self.refresh).pack(side="left")
         ttk.Button(tools,text="Ajustar à tela",command=self.fit).pack(side="left",padx=5)
         ttk.Button(tools,text="Editar vértice",command=self.edit).pack(side="left")
+        ttk.Button(tools,text="Confrontante",command=self.edit_neighbor).pack(side="left",padx=5)
         ttk.Button(tools,text="Desfazer arraste",command=on_undo).pack(side="left",padx=5)
         ttk.Label(tools,text="Roda: zoom  |  Direita: mover  |  Arraste um vértice").pack(side="left",padx=12)
         self.canvas=tk.Canvas(self,background="#f4f6f2",highlightthickness=0)
@@ -44,6 +48,7 @@ class TerrainView(ttk.Frame):
         self.preview=None
         self.vertices=list(self.get_project().vertices)
         self.selected=None
+        self.selected_side=None
         self.fit()
     def fit(self):
         if not self.vertices:
@@ -71,6 +76,9 @@ class TerrainView(ttk.Frame):
         pts=[self.screen(v.e,v.n) for v in vertices]
         if len(pts)>=3:
             c.create_polygon(*[n for pt in pts for n in pt],fill="#d9e8d1",outline="#355e3b",width=2)
+        if self.selected_side is not None and self.selected_side<len(pts):
+            a,b=pts[self.selected_side],pts[(self.selected_side+1)%len(pts)]
+            c.create_line(*a,*b,fill="#cf6519",width=4)
         for i,(v,(x,y)) in enumerate(zip(vertices,pts)):
             color="#c55a16" if i==self.selected else "#245b38"
             c.create_oval(x-4,y-4,x+4,y+4,fill=color,outline=color)
@@ -79,6 +87,10 @@ class TerrainView(ttk.Frame):
         if self.selected is not None and self.selected<len(self.vertices):
             v=vertices[self.selected]
             self.status.set(f"{v.name}  |  E {v.e:.3f}  N {v.n:.3f}")
+        elif self.selected_side is not None:
+            a=self.vertices[self.selected_side]
+            b=self.vertices[(self.selected_side+1)%len(self.vertices)]
+            self.status.set(f"{a.name} - {b.name} | {a.neighbor or 'Confrontante a informar'}")
         else:
             self.status.set(f"{len(self.vertices)} vértices")
     def zoom(self,f,x,y):
@@ -103,6 +115,10 @@ class TerrainView(ttk.Frame):
     def select(self,e):
         distances=[math.hypot(x-e.x,y-e.y) for x,y in (self.screen(v.e,v.n) for v in self.vertices)]
         self.selected=distances.index(min(distances)) if distances and min(distances)<18 else None
+        self.selected_side=None
+        if self.selected is None:
+            pts=[self.screen(v.e,v.n) for v in self.vertices]
+            self.selected_side=nearest_segment((e.x,e.y),pts)
         self.canvas.focus_set()
         self.moving=self.selected
         self.preview=self.vertices[self.selected] if self.selected is not None else None
@@ -136,6 +152,14 @@ class TerrainView(ttk.Frame):
         self.moving=None
         self.preview=None
         self.draw()
+    def edit_neighbor(self):
+        if self.selected_side is not None:
+            self.on_neighbor(self.selected_side)
+        else:
+            self.status.set("Clique sobre um lado para editar o confrontante.")
+
     def edit(self):
         if self.selected is not None:
             self.on_edit(self.selected)
+        elif self.selected_side is not None:
+            self.edit_neighbor()

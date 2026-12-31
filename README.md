@@ -128,3 +128,9 @@ Em **Camadas**, controle a visibilidade do contorno, vértices, hachura,
 cotas, norte e escala, quadros, carimbo e imagem. As escolhas são salvas
 no projeto e aplicadas à prévia e ao PDF. Ocultar quadros também remove
 as folhas anexas de segmentos da planta.
+
+## Confrontantes no mapa
+
+Clique em um lado no **Mapa do terreno** e escolha **Confrontante**.
+O campo aceita texto novo ou um confrontante já cadastrado em outro lado.
+A alteração atualiza o projeto e o memorial gerado.
