@@ -143,19 +143,18 @@ def draw_sheet(p,path,area,per,sides,number):
     if p.aerial_image and visible(p,"image"):
         begin_block("image")
         image=ImageReader(io.BytesIO(base64.b64decode(p.aerial_image)))
-        c.drawImage(image,left+4*mm,h-106*mm,right-left-8*mm,86*mm,
+        c.drawImage(image,left+4*mm,h-112*mm,right-left-8*mm,96*mm,
                     preserveAspectRatio=True,anchor="c",mask="auto")
         c.setFont("Helvetica",8)
-        c.drawString(left+4*mm,h-111*mm,"Imagem de localização")
         end_block()
-        table_top=h-119*mm
+        table_top=h-133*mm
     if visible(p,"table"):
         begin_block("table")
         schedule(c,left+2*mm,table_top,right-left-2*mm,p.vertices,sides,number,p.crs_label)
         end_block()
     if visible(p,"stamp"):
         begin_block("stamp")
-        stamp(c,left,10*mm,right-left,74*mm,p,area,per,scale,sheet,number)
+        stamp(c,left,10*mm,right-left,86*mm,p,area,per,scale,sheet,number)
         end_block()
     if not visible(p,"table"):
         c.save()

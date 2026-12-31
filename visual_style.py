@@ -17,7 +17,7 @@ def schedule(c,left,top,width,vertices,sides,number,crs):
     widths=[12,24,28,12,25,18,59]
     xs=[left]
     for w in widths: xs.append(xs[-1]+width*w/sum(widths))
-    title_h,group_h,head_h,row_h=6*mm,5*mm,5*mm,8*mm
+    title_h,group_h,head_h,row_h=4.5*mm,4*mm,4*mm,4.2*mm
     rows=min(8,len(vertices))
     bottom=top-title_h-group_h-head_h-rows*row_h
     c.setStrokeColorRGB(0,0,0)
@@ -26,30 +26,30 @@ def schedule(c,left,top,width,vertices,sides,number,crs):
     c.rect(left,bottom,width,top-bottom)
     y=top-title_h
     c.line(left,y,left+width,y)
-    c.setFont("Helvetica-Bold",8)
-    c.drawCentredString(left+width/2,top-4.1*mm,
+    c.setFont("Helvetica-Bold",6.5)
+    c.drawCentredString(left+width/2,top-3.2*mm,
                         "PONTOS E SUAS RESPECTIVAS COORDENADAS UTM - "+crs)
-    c.setFont("Helvetica-Bold",7)
-    c.drawCentredString((xs[0]+xs[3])/2,y-3.5*mm,"VÉRTICE")
-    c.drawCentredString((xs[3]+xs[7])/2,y-3.5*mm,"SEGMENTO VANTE")
+    c.setFont("Helvetica-Bold",5.5)
+    c.drawCentredString((xs[0]+xs[3])/2,y-2.8*mm,"VÉRTICE")
+    c.drawCentredString((xs[3]+xs[7])/2,y-2.8*mm,"SEGMENTO VANTE")
     c.line(xs[3],y,xs[3],bottom)
     y-=group_h
     c.line(left,y,left+width,y)
     for i in (1,2,4,5,6): c.line(xs[i],y,xs[i],bottom)
     for i,label in enumerate(["Código","Leste (m)","Norte (m)","Código","Azimute","Distância","Confrontante"]):
-        c.drawCentredString((xs[i]+xs[i+1])/2,y-3.5*mm,label)
+        c.drawCentredString((xs[i]+xs[i+1])/2,y-2.8*mm,label)
     y-=head_h
     c.line(left,y,left+width,y)
     for side in sides[:8]:
         values=[side["a"].name,f"{side['a'].e:.3f}",f"{side['a'].n:.3f}",side["b"].name,
                 side["gms"],number(side["distance"])+" m",side["a"].neighbor or "A informar"]
-        c.setFont("Helvetica",7)
+        c.setFont("Helvetica",5.8)
         for i,value in enumerate(values):
             if i==6:
-                for j,line in enumerate(fit_lines(value,xs[i+1]-xs[i]-2*mm,size=7)):
-                    c.drawString(xs[i]+mm,y-(3.2+j*3)*mm,line)
+                for j,line in enumerate(fit_lines(value,xs[i+1]-xs[i]-2*mm,size=5.8,max_lines=1)):
+                    c.drawString(xs[i]+mm,y-(3+j*2)*mm,line)
             else:
-                c.drawCentredString((xs[i]+xs[i+1])/2,y-4.8*mm,value)
+                c.drawCentredString((xs[i]+xs[i+1])/2,y-3*mm,value)
         y-=row_h
         c.line(left,y,left+width,y)
     if len(sides)>8:
@@ -66,25 +66,28 @@ def stamp(c,left,bottom,width,height,p,area,per,scale,sheet,number):
         c.rect(x,y,w,h,fill=0,stroke=1)
         c.setFont("Helvetica",6.5)
         c.drawString(x+2*mm,y+h-3.2*mm,label)
-        c.setFont("Helvetica",9)
+        c.setFont("Helvetica",8)
         lines=fit_lines(value,w-5*mm,size=9,max_lines=2)
         for j,line in enumerate(lines):
             c.drawCentredString(x+w/2,y+h-7.2*mm-j*3.2*mm,line)
-    row=11*mm
+    row=11.5*mm
     cell(left,top-row,width,row,"PROPRIETÁRIO",p.owner)
     cell(left,top-2*row,width,row,"PROJETO",p.title)
     cell(left,top-3*row,width,row,"LOCAL",p.location)
     mid=top-3*row
-    split=width*.62
-    cell(left,mid-2*row,split,2*row,"CONTEÚDO","PROJETO PLANIMÉTRICO")
-    cell(left+split,mid-2*row,width-split,2*row,"RESPONSÁVEL TÉCNICO",
-         (p.technician+" "+p.registration).strip())
-    y=bottom+row
-    cell(left,y,split/2,mid-2*row-y,"ÁREA",number(area)+" m²")
-    cell(left+split/2,y,split/2,mid-2*row-y,"PERÍMETRO",number(per)+" m")
-    cell(left+split,y,width-split,mid-2*row-y,"DESENHO","-")
+    split=width*.65
+    bottom_row=14*mm
+    area_row=15*mm
+    content_h=mid-(bottom+bottom_row+area_row)
+    cell(left,mid-content_h,split,content_h,"CONTEÚDO","PROJETO PLANIMÉTRICO")
+    cell(left+split,bottom+bottom_row,width-split,content_h+area_row,
+         "RESPONSÁVEL TÉCNICO",(p.technician+" "+p.registration).strip())
+    y=bottom+bottom_row
+    cell(left,y,split*.55,area_row,"ÁREA",number(area)+" m²")
+    cell(left+split*.55,y,split*.45,area_row,"PERÍMETRO",number(per)+" m")
     for i,(label,value) in enumerate([("ESCALA",f"1:{scale}"),("DATA",p.date),("FOLHA",f"ÚNICA - {sheet}")]):
-        cell(left+i*width/3,bottom,width/3,row,label,value)
+        cell(left+i*width/3,bottom,width/3,bottom_row,label,value)
+
 
 def interior_label(c,points,p,area,per,number):
     # Choose a horizontal span inside the polygon near its middle.

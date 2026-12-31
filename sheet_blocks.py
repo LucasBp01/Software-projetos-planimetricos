@@ -12,13 +12,13 @@ def blocks(project):
     sheet,_=resolve(project)
     w,h=SHEETS[sheet]
     left=w-190
-    top=h-(119 if project.aerial_image and visible(project,"image") else 22)
+    top=h-(133 if project.aerial_image and visible(project,"image") else 22)
     n=min(8,len(project.vertices))
-    table_height=16+10*n+(5 if len(project.vertices)>8 else 0)
+    table_height=14+4.2*n+(5 if len(project.vertices)>8 else 0)
     result={"table":(left+2,top-table_height,174,table_height),
-            "stamp":(left,10,180,74)}
+            "stamp":(left,10,180,86)}
     if project.aerial_image:
-        result["image"]=(left+2,h-114,174,96)
+        result["image"]=(left+2,h-116,174,100)
     return {k:v for k,v in result.items() if visible(project,k)}
 
 def moved_box(project,key,box):
