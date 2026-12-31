@@ -41,3 +41,10 @@ Com as dependências instaladas, execute `python -m unittest -v`.
 Abra a aba **Mapa do terreno** para visualizar os vértices. Use a roda para zoom,
 o botão direito para mover e clique em um vértice para editá-lo. A aba carrega
 os dados atuais ao ser aberta. O botão Atualizar recarrega a geometria.
+
+## Planta A3
+
+A folha inclui hachura vetorial, cotas externas, norte de quadrícula,
+quadro de coordenadas e carimbo técnico. O quadro anexo contém todos os
+segmentos e confrontantes. Confira cotas em polígonos côncavos ou muito
+pequenos, onde ainda pode haver sobreposição de rótulos.
