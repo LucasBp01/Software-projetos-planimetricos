@@ -140,6 +140,10 @@ def draw_sheet(p,path,area,per,sides,number):
 
     scale=next((s for s in scales if s>=required),math.ceil(required/10000)*10000)
 
+    if p.plan_scale:
+        if p.plan_scale < required:
+            raise ValueError("A escala escolhida não cabe na folha. Use denominador maior ou automático.")
+        scale=p.plan_scale
     k=1000*mm/scale
 
     cx=(min(es)+max(es))/2
@@ -160,7 +164,8 @@ def draw_sheet(p,path,area,per,sides,number):
 
     c.drawPath(shape,fill=1,stroke=0)
 
-    hatch(c,shape)
+    if p.show_hatch:
+        hatch(c,shape)
 
     c.setStrokeColorRGB(.13,.27,.18)
 
@@ -168,7 +173,8 @@ def draw_sheet(p,path,area,per,sides,number):
 
     c.drawPath(shape,stroke=1,fill=0)
 
-    draw_dimensions(c,pts,sides,number)
+    if p.show_dimensions:
+        draw_dimensions(c,pts,sides,number)
 
     c.setFillColorRGB(.12,.19,.25)
 
@@ -200,9 +206,20 @@ def draw_sheet(p,path,area,per,sides,number):
 
     c.setFont("Helvetica-Bold",11)
 
-    c.drawString(left+4*mm,h-22*mm,"QUADRO DE COORDENADAS")
+    table_top=h-22*mm
+    if p.aerial_image:
+        import base64, io
+        from reportlab.lib.utils import ImageReader
+        image=ImageReader(io.BytesIO(base64.b64decode(p.aerial_image)))
+        c.drawImage(image,left+4*mm,h-82*mm,right-left-8*mm,60*mm,
+                    preserveAspectRatio=True,anchor="c",mask="auto")
+        c.setFont("Helvetica",8)
+        c.drawString(left+4*mm,h-87*mm,"Imagem de localização")
+        table_top=h-97*mm
+    c.setFont("Helvetica-Bold",11)
+    c.drawString(left+4*mm,table_top,"QUADRO DE COORDENADAS")
 
-    y=h-30*mm
+    y=table_top-8*mm
 
     c.setFont("Helvetica",8)
 

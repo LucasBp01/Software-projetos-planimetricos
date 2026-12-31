@@ -48,3 +48,11 @@ A folha inclui hachura vetorial, cotas externas, norte de quadrícula,
 quadro de coordenadas e carimbo técnico. O quadro anexo contém todos os
 segmentos e confrontantes. Confira cotas em polígonos côncavos ou muito
 pequenos, onde ainda pode haver sobreposição de rótulos.
+
+## Personalização da folha
+
+Use **Folha** para escolher uma imagem JPG/PNG de localização, ativar ou
+desativar hachuras e cotas e definir a escala. A imagem é incorporada ao
+projeto JSON para facilitar o transporte. Ela é exibida como referência visual
+com proporção preservada, sem georreferenciamento. Escala vazia usa ajuste
+automático. Uma escala que não cabe na folha é recusada.

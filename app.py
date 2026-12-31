@@ -1,6 +1,9 @@
 import tkinter as tk
 from tkinter import ttk, filedialog, messagebox, simpledialog
 import csv, io
+import base64
+from dataclasses import replace
+from PIL import Image
 from terrain_view import TerrainView
 from model import Project, Vertex, sample, calculate
 from importer import read_kml, project_points
@@ -17,7 +20,7 @@ class App(tk.Tk):
         bar.pack(fill="x")
         for label,fn in [("Novo",self.new),("Abrir",self.open),("Salvar",self.save),
                          ("Importar KML/KMZ",self.import_kml),("Calcular",self.calc),
-                         ("Exportar PDFs",self.export)]:
+                         ("Folha",self.sheet_settings),("Exportar PDFs",self.export)]:
             ttk.Button(bar,text=label,command=lambda f=fn:self.run(f)).pack(side="left",padx=3)
         tabs=ttk.Notebook(self)
         tabs.pack(fill="both",expand=True,padx=10,pady=8)
@@ -99,7 +102,7 @@ class App(tk.Tk):
                 raise ValueError("Cada linha deve conter código;E;N;confrontante.")
             vertices.append(Vertex(row[0].strip(),float(row[1].replace(",",".")),
                                    float(row[2].replace(",",".")),row[3] if len(row)==4 else ""))
-        self.project=Project(**data,hemisphere="S",vertices=vertices)
+        self.project=replace(self.project,**data,hemisphere="S",vertices=vertices)
 
     def new(self):
         if not messagebox.askyesno("Novo","Substituir os dados da tela por um projeto vazio?"):
@@ -145,6 +148,55 @@ class App(tk.Tk):
         area,per,sides=calculate(self.project)
         self.result.set(f"Área {num(area)} m² | Perímetro {num(per)} m | "+
                         " • ".join(f"{s['a'].name}–{s['b'].name}: {s['gms']}, {num(s['distance'])} m" for s in sides))
+
+    def sheet_settings(self):
+        self.collect()
+        win=tk.Toplevel(self)
+        win.title("Personalizar folha A3")
+        win.transient(self)
+        win.grab_set()
+        frame=ttk.Frame(win,padding=16)
+        frame.pack(fill="both",expand=True)
+        hatch=tk.BooleanVar(value=self.project.show_hatch)
+        dims=tk.BooleanVar(value=self.project.show_dimensions)
+        scale=tk.StringVar(value=str(self.project.plan_scale or ""))
+        image=[self.project.aerial_image]
+        status=tk.StringVar(value="Imagem carregada" if image[0] else "Sem imagem")
+        ttk.Checkbutton(frame,text="Mostrar hachura",variable=hatch).pack(anchor="w")
+        ttk.Checkbutton(frame,text="Mostrar cotas",variable=dims).pack(anchor="w")
+        ttk.Label(frame,text="Denominador da escala (vazio = automático)").pack(anchor="w",pady=(10,0))
+        ttk.Entry(frame,textvariable=scale).pack(fill="x")
+        def choose():
+            path=filedialog.askopenfilename(parent=win,filetypes=[("Imagens","*.jpg *.jpeg *.png")])
+            if not path:
+                return
+            try:
+                with Image.open(path) as im:
+                    im.thumbnail((2000,2000))
+                    buf=io.BytesIO()
+                    im.convert("RGB").save(buf,format="JPEG",quality=88)
+                image[0]=base64.b64encode(buf.getvalue()).decode("ascii")
+                status.set("Imagem carregada")
+            except Exception as e:
+                messagebox.showerror("Imagem",str(e),parent=win)
+        def remove():
+            image[0]=""
+            status.set("Sem imagem")
+        ttk.Label(frame,text="Imagem aérea de localização").pack(anchor="w",pady=(10,0))
+        ttk.Label(frame,textvariable=status).pack(anchor="w")
+        ttk.Button(frame,text="Escolher imagem",command=choose).pack(fill="x")
+        ttk.Button(frame,text="Remover imagem",command=remove).pack(fill="x")
+        def apply():
+            try:
+                n=int(scale.get()) if scale.get().strip() else 0
+                if n<0:
+                    raise ValueError("A escala deve ser positiva ou automática.")
+                self.project=replace(self.project,show_hatch=hatch.get(),show_dimensions=dims.get(),
+                                     plan_scale=n,aerial_image=image[0])
+                win.destroy()
+            except ValueError as e:
+                messagebox.showerror("Escala",str(e),parent=win)
+        ttk.Button(frame,text="Aplicar",command=apply).pack(fill="x",pady=(12,0))
 
     def export(self):
         self.collect()

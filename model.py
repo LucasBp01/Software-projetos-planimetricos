@@ -22,6 +22,10 @@ class Project:
     zone: int = 24
     hemisphere: str = "S"
     vertices: list = field(default_factory=list)
+    aerial_image: str = ""
+    show_hatch: bool = True
+    show_dimensions: bool = True
+    plan_scale: int = 0
 
     @property
     def epsg(self):
