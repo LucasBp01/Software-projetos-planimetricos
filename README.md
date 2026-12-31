@@ -63,3 +63,9 @@ No **Mapa do terreno**, arraste um vértice com o botão esquerdo. O contorno
 é validado ao soltar. Pressione Escape durante o arraste para cancelar.
 **Desfazer arraste** restaura a última posição válida. As coordenadas são
 gravadas com precisão de milímetros durante o arraste.
+
+## Prévia e valores por extenso
+
+**Prévia do memorial** exibe o mesmo conteúdo usado na exportação PDF.
+Áreas, perímetro e distâncias incluem valores por extenso. A prévia é
+somente para leitura e acompanha os dados atuais do projeto.

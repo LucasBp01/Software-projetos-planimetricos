@@ -7,7 +7,7 @@ from PIL import Image
 from terrain_view import TerrainView
 from model import Project, Vertex, sample, calculate
 from importer import read_kml, project_points
-from documents import memorial, plan, num
+from documents import memorial, plan, num, memorial_sections
 
 class App(tk.Tk):
     def __init__(self):
@@ -21,7 +21,7 @@ class App(tk.Tk):
         bar.pack(fill="x")
         for label,fn in [("Novo",self.new),("Abrir",self.open),("Salvar",self.save),
                          ("Importar KML/KMZ",self.import_kml),("Calcular",self.calc),
-                         ("Folha",self.sheet_settings),("Exportar PDFs",self.export)]:
+                         ("Prévia do memorial",self.preview_memorial),("Folha",self.sheet_settings),("Exportar PDFs",self.export)]:
             ttk.Button(bar,text=label,command=lambda f=fn:self.run(f)).pack(side="left",padx=3)
         tabs=ttk.Notebook(self)
         tabs.pack(fill="both",expand=True,padx=10,pady=8)
@@ -186,6 +186,19 @@ class App(tk.Tk):
         area,per,sides=calculate(self.project)
         self.result.set(f"Área {num(area)} m² | Perímetro {num(per)} m | "+
                         " • ".join(f"{s['a'].name}–{s['b'].name}: {s['gms']}, {num(s['distance'])} m" for s in sides))
+
+    def preview_memorial(self):
+        self.collect()
+        sections=memorial_sections(self.project)
+        win=tk.Toplevel(self)
+        win.title("Prévia do memorial")
+        win.geometry("760x600")
+        text=tk.Text(win,wrap="word",padx=20,pady=16,font=("Georgia",12))
+        text.pack(fill="both",expand=True)
+        for paragraph,heading in sections:
+            text.insert("end",paragraph+"\n\n","heading" if heading else ())
+        text.tag_configure("heading",font=("Georgia",12,"bold"))
+        text.configure(state="disabled")
 
     def sheet_settings(self):
         self.collect()

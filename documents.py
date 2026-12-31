@@ -4,12 +4,35 @@ from reportlab.lib.units import mm
 from reportlab.lib.utils import simpleSplit
 from model import calculate
 import math
+from words import distance_words, area_words
 
 def num(x, digits=2):
     return f"{x:,.{digits}f}".translate(str.maketrans({",":".",".":","}))
 
-def memorial(p,path):
+def memorial_sections(p):
     area,per,sides=calculate(p)
+    sections=[]
+    def add(text,heading=False):
+        sections.append((text,heading))
+    add("MEMORIAL DESCRITIVO",True)
+    add(f"Imóvel situado em {p.location or '[localização]'}, de propriedade de {p.owner or '[proprietário]'}"
+        + (f", documento {p.document}" if p.document else "")
+        + f", com área de {num(area)} m² ({area_words(area)}) e perímetro de {num(per)} m ({distance_words(per)}).")
+    add(f"DESCRIÇÃO DO PERÍMETRO - {p.crs_label}",True)
+    for v in p.vertices:
+        add(f"{v.name}   E = {v.e:.3f} m   N = {v.n:.3f} m")
+    add("LIMITES E CONFRONTAÇÕES",True)
+    for s in sides:
+        add(f"Do ponto {s['a'].name} segue ao ponto {s['b'].name}, com azimute de quadrícula {s['gms']}, "
+            f"por uma distância de {num(s['distance'])} m ({distance_words(s['distance'])}), "
+            f"limitando-se com {s['a'].neighbor or '[confrontante a informar]'}.")
+    add(f"Área total de {num(area)} m² ({area_words(area)}) e perímetro de {num(per)} m ({distance_words(per)}).")
+    add(f"{p.location or '[local]'}, {p.date or '[data]'}.")
+    add("________________________________________")
+    add(f"{p.technician or 'Responsável técnico'}  {p.registration}")
+    return sections
+
+def memorial(p,path):
     c=canvas.Canvas(str(path),pagesize=A4)
     w,h=A4
     y=h-55
@@ -17,38 +40,22 @@ def memorial(p,path):
     def footer():
         c.setFont("Helvetica",9)
         c.drawRightString(w-48,30,str(page))
-    def newpage():
-        nonlocal y,page
-        footer()
-        c.showPage()
-        page+=1
-        y=h-55
-    def para(text,font="Times-Roman",size=12):
-        nonlocal y
+    for text,heading in memorial_sections(p):
+        font="Times-Bold" if heading else "Times-Roman"
+        size=14 if text=="MEMORIAL DESCRITIVO" else 12
         for line in simpleSplit(text,font,size,w-110):
             if y<60:
-                newpage()
+                footer()
+                c.showPage()
+                page+=1
+                y=h-55
             c.setFont(font,size)
-            c.drawString(55,y,line)
+            if text=="MEMORIAL DESCRITIVO":
+                c.drawCentredString(w/2,y,line)
+            else:
+                c.drawString(55,y,line)
             y-=size*1.4
         y-=8
-    c.setFont("Times-Bold",16)
-    c.drawCentredString(w/2,y,"MEMORIAL DESCRITIVO")
-    y-=35
-    para(f"Imóvel situado em {p.location or '[localização]'}, de propriedade de {p.owner or '[proprietário]'}"
-         + (f", documento {p.document}" if p.document else "")
-         + f", com área de {num(area)} m² e perímetro de {num(per)} m.")
-    para(f"DESCRIÇÃO DO PERÍMETRO — {p.crs_label}","Times-Bold")
-    for v in p.vertices:
-        para(f"{v.name}   E = {v.e:.3f} m   N = {v.n:.3f} m")
-    para("LIMITES E CONFRONTAÇÕES","Times-Bold")
-    for s in sides:
-        para(f"Do ponto {s['a'].name} segue ao ponto {s['b'].name}, com azimute de quadrícula {s['gms']}, "
-             f"por uma distância de {num(s['distance'])} m, limitando-se com {s['a'].neighbor or '[confrontante a informar]'}.")
-    para(f"Área total de {num(area)} m² e perímetro de {num(per)} m.")
-    para(f"{p.location or '[local]'}, {p.date or '[data]'}.")
-    para("________________________________________")
-    para(f"{p.technician or 'Responsável técnico'}  {p.registration}")
     footer()
     c.save()
 
