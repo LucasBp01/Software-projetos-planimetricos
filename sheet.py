@@ -151,7 +151,7 @@ def draw_sheet(p,path,area,per,sides,number):
         table_top=h-119*mm
     if visible(p,"table"):
         begin_block("table")
-        schedule(c,left+2*mm,table_top,right-left-2*mm,p.vertices,sides,number)
+        schedule(c,left+2*mm,table_top,right-left-2*mm,p.vertices,sides,number,p.crs_label)
         end_block()
     if visible(p,"stamp"):
         begin_block("stamp")
