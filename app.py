@@ -22,7 +22,7 @@ class App(tk.Tk):
         bar.pack(fill="x")
         for i,(label,fn) in enumerate([("Novo",self.new),("Abrir",self.open),("Salvar",self.save),
                          ("Importar KML/KMZ",self.import_kml),("Importar CSV/TXT",self.import_table),("Calcular",self.calc),("Validar",self.validate_topography),
-                         ("Prévia da planta",self.preview_plan),("Prévia do memorial",self.preview_memorial),("Folha",self.sheet_settings),("Confrontantes",self.confrontantes),("Camadas",self.edit_layers),("Editor da prancha",self.edit_sheet),("Exportar Word",self.export_word),("Exportar DXF",self.export_cad),("Exportar PDFs",self.export)]):
+                         ("Prévia da planta",self.preview_plan),("Prévia do memorial",self.preview_memorial),("Folha",self.sheet_settings),("Imagem de satélite",self.satellite_image),("Confrontantes",self.confrontantes),("Camadas",self.edit_layers),("Editor da prancha",self.edit_sheet),("Exportar Word",self.export_word),("Exportar DXF",self.export_cad),("Exportar PDFs",self.export)]):
             ttk.Button(bar,text=label,command=lambda f=fn:self.run(f)).grid(row=i//5,column=i%5,sticky="ew",padx=3,pady=2)
         for column in range(5):
             bar.columnconfigure(column,weight=1)
@@ -308,6 +308,65 @@ class App(tk.Tk):
         ttk.Button(bar,text="Restaurar texto gerado",command=restore).pack(side="left")
         ttk.Button(bar,text="Cancelar",command=win.destroy).pack(side="right")
         ttk.Button(bar,text="Salvar edição",command=save_edit).pack(side="right",padx=5)
+
+    def satellite_image(self):
+        from PIL import ImageTk
+        self.collect()
+        win=tk.Toplevel(self)
+        win.title("Imagem de satélite")
+        win.geometry("650x470")
+        win.transient(self)
+        win.grab_set()
+        frame=ttk.Frame(win,padding=14)
+        frame.pack(fill="both",expand=True)
+        image=[self.project.aerial_image]
+        status=tk.StringVar(value="Imagem do projeto" if image[0] else "Nenhuma imagem importada")
+        ttk.Label(frame,text="Imagem de localização para a planta").pack(anchor="w")
+        ttk.Label(frame,textvariable=status).pack(anchor="w",pady=4)
+        preview=ttk.Label(frame,anchor="center")
+        preview.pack(fill="both",expand=True,pady=8)
+        def refresh():
+            if not image[0]:
+                preview.configure(image="",text="Sem imagem")
+                preview.photo=None
+                return
+            with Image.open(io.BytesIO(base64.b64decode(image[0]))) as im:
+                im.thumbnail((580,285))
+                preview.photo=ImageTk.PhotoImage(im.copy(),master=win)
+            preview.configure(image=preview.photo,text="")
+        def choose():
+            path=filedialog.askopenfilename(parent=win,filetypes=[
+                ("Imagens","*.jpg *.jpeg *.png *.tif *.tiff *.webp"),("Todos","*.*")])
+            if not path:
+                return
+            try:
+                with Image.open(path) as im:
+                    im.thumbnail((2400,2400))
+                    buf=io.BytesIO()
+                    im.convert("RGB").save(buf,format="JPEG",quality=90)
+                image[0]=base64.b64encode(buf.getvalue()).decode("ascii")
+                from pathlib import Path
+                status.set(Path(path).name)
+                refresh()
+            except Exception as e:
+                messagebox.showerror("Imagem",str(e),parent=win)
+        def remove():
+            image[0]=""
+            status.set("Nenhuma imagem importada")
+            refresh()
+        def apply():
+            layers=dict(self.project.layer_visibility)
+            if image[0]:
+                layers["image"]=True
+            self.project=replace(self.project,aerial_image=image[0],layer_visibility=layers)
+            win.destroy()
+        bar=ttk.Frame(frame)
+        bar.pack(fill="x")
+        ttk.Button(bar,text="Importar / substituir",command=choose).pack(side="left")
+        ttk.Button(bar,text="Remover",command=remove).pack(side="left",padx=5)
+        ttk.Button(bar,text="Aplicar",command=apply).pack(side="right")
+        ttk.Button(bar,text="Cancelar",command=win.destroy).pack(side="right",padx=5)
+        refresh()
 
     def sheet_settings(self):
         self.collect()

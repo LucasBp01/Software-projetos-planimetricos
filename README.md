@@ -212,3 +212,10 @@ A disposição da planta escala com o formato da folha. Em **Folha**, os
 botões de formato aplicam a escala de encaixe correspondente. Em
 **Confrontantes**, selecione segmentos e informe ou reutilize o nome do
 confrontante. A edição também está disponível pelo mapa.
+
+## Imagem de satélite
+
+O botão **Imagem de satélite** abre uma prévia e permite importar,
+substituir ou remover JPG, PNG, TIFF e WebP. Clique em **Aplicar** e salve
+o projeto. A imagem é incorporada como referência visual na planta.
+A importação não realiza georreferenciamento da imagem.
