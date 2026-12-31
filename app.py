@@ -21,7 +21,7 @@ class App(tk.Tk):
         bar=ttk.Frame(self,padding=8)
         bar.pack(fill="x")
         for i,(label,fn) in enumerate([("Novo",self.new),("Abrir",self.open),("Salvar",self.save),
-                         ("Importar KML/KMZ",self.import_kml),("Calcular",self.calc),("Validar",self.validate_topography),
+                         ("Importar KML/KMZ",self.import_kml),("Importar CSV/TXT",self.import_table),("Calcular",self.calc),("Validar",self.validate_topography),
                          ("Prévia da planta",self.preview_plan),("Prévia do memorial",self.preview_memorial),("Folha",self.sheet_settings),("Camadas",self.edit_layers),("Editor da prancha",self.edit_sheet),("Exportar DXF",self.export_cad),("Exportar PDFs",self.export)]):
             ttk.Button(bar,text=label,command=lambda f=fn:self.run(f)).grid(row=i//5,column=i%5,sticky="ew",padx=3,pady=2)
         for column in range(5):
@@ -189,6 +189,25 @@ class App(tk.Tk):
         if path:
             self.project.save(path)
             self.path=path
+
+    def import_table(self):
+        from table_import import read_vertices
+        path=filedialog.askopenfilename(filetypes=[("Coordenadas CSV/TXT","*.csv *.txt"),("Todos","*.*")])
+        if not path:
+            return
+        vertices=read_vertices(path)
+        preview="\n".join(f"{v.name}: E {v.e:.3f}  N {v.n:.3f}" for v in vertices[:8])
+        if not messagebox.askyesno("Importar coordenadas",
+                f"{len(vertices)} vértices encontrados.\n{preview}\n\nSubstituir os vértices atuais? Confira o fuso depois da importação.",
+                parent=self):
+            return
+        self.collect()
+        candidate=replace(self.project,vertices=vertices)
+        calculate(candidate)
+        self.project=candidate
+        self.move_history.clear()
+        self.load_fields()
+        self.calc()
 
     def import_kml(self):
         path=filedialog.askopenfilename(filetypes=[("KML/KMZ","*.kml *.kmz")])

@@ -134,3 +134,19 @@ as folhas anexas de segmentos da planta.
 Clique em um lado no **Mapa do terreno** e escolha **Confrontante**.
 O campo aceita texto novo ou um confrontante já cadastrado em outro lado.
 A alteração atualiza o projeto e o memorial gerado.
+
+## Importação CSV/TXT
+
+Use **Importar CSV/TXT** para carregar coordenadas UTM na ordem do perímetro.
+O formato recomendado usa ponto e vírgula e cabeçalho:
+
+```text
+Código;E;N;Confrontante
+P1;208000,25;9635000,50;Estrada
+P2;208010;9635000;Vizinho
+P3;208000;9635010;Vizinho
+```
+
+Também são aceitos arquivos separados por tabulação, vírgula ou espaços.
+Sem cabeçalho, a ordem é código, E, N e confrontante opcional. Em CSV
+separado por vírgula, use ponto decimal. Confira o fuso do projeto após importar.
