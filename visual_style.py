@@ -36,7 +36,7 @@ def schedule(c,left,top,width,vertices,sides,number,crs):
     y-=group_h
     c.line(left,y,left+width,y)
     for i in (1,2,4,5,6): c.line(xs[i],y,xs[i],bottom)
-    for i,label in enumerate(["Código","Leste (m)","Norte (m)","Código","Azimute","Distância","Confrontante"]):
+    for i,label in enumerate(["Código","Leste E","Norte N","Código","Azimute","Distância","Confrontante"]):
         c.drawCentredString((xs[i]+xs[i+1])/2,y-2.8*mm,label)
     y-=head_h
     c.line(left,y,left+width,y)
@@ -67,7 +67,7 @@ def stamp(c,left,bottom,width,height,p,area,per,scale,sheet,number):
         c.setFont("Helvetica",6.5)
         c.drawString(x+2*mm,y+h-3.2*mm,label)
         c.setFont("Helvetica",8)
-        lines=fit_lines(value,w-5*mm,size=9,max_lines=2)
+        lines=fit_lines(value,w-5*mm,size=9,max_lines=2) if value.strip() else []
         for j,line in enumerate(lines):
             c.drawCentredString(x+w/2,y+h-7.2*mm-j*3.2*mm,line)
     row=11.5*mm
@@ -81,7 +81,7 @@ def stamp(c,left,bottom,width,height,p,area,per,scale,sheet,number):
     content_h=mid-(bottom+bottom_row+area_row)
     cell(left,mid-content_h,split,content_h,"CONTEÚDO","PROJETO PLANIMÉTRICO")
     cell(left+split,bottom+bottom_row,width-split,content_h+area_row,
-         "RESPONSÁVEL TÉCNICO",(p.technician+" "+p.registration).strip())
+         "RESPONSÁVEL TÉCNICO",("" if p.technician.strip().lower()=="responsável a preencher" else p.technician+" "+p.registration).strip())
     y=bottom+bottom_row
     cell(left,y,split*.55,area_row,"ÁREA",number(area)+" m²")
     cell(left+split*.55,y,split*.45,area_row,"PERÍMETRO",number(per)+" m")

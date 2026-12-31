@@ -73,10 +73,6 @@ def draw_sheet(p,path,area,per,sides,number):
     divider=w-190*mm
     c.setLineWidth(.5)
     c.line(divider,10*mm,divider,h-10*mm)
-    c.setFont("Helvetica-Bold",13)
-    c.drawString(20*mm,h-24*mm,"PLANTA PLANIMÉTRICA")
-    c.setFont("Helvetica",9)
-    c.drawString(20*mm,h-30*mm,p.crs_label)
     x0,y0,bw,bh=(v*mm for v in drawing_box(sheet))
     es=[v.e for v in p.vertices]
     ns=[v.n for v in p.vertices]
@@ -102,36 +98,54 @@ def draw_sheet(p,path,area,per,sides,number):
     if visible(p,"terrain"):
         interior_label(c,pts,p,area,per,number)
     if visible(p,"vertices"):
-        c.setFont("Helvetica-Bold",8)
+        c.setFont("Helvetica-Bold",9)
         centroid=(sum(x for x,y in pts)/len(pts),sum(y for x,y in pts)/len(pts))
         for (x,y),v in zip(pts,p.vertices):
             dx,dy=x-centroid[0],y-centroid[1]
             length=math.hypot(dx,dy) or 1
-            lx,ly=x+dx/length*5*mm,y+dy/length*5*mm
+            lx,ly=x+dx/length*7*mm,y+dy/length*7*mm
             c.setStrokeColorRGB(.16,.22,.26)
             c.setFillColorRGB(1,1,1)
-            radius=max(3*mm,stringWidth(v.name,"Helvetica-Bold",8)/2+mm)
+            radius=max(4*mm,stringWidth(v.name,"Helvetica-Bold",9)/2+1.5*mm)
             c.line(x,y,lx,ly)
             c.circle(lx,ly,radius,stroke=1,fill=1)
             c.setFillColorRGB(.12,.18,.22)
-            c.drawCentredString(lx,ly-2.7,v.name)
+            c.drawCentredString(lx,ly-3,v.name)
             c.circle(x,y,1.5,stroke=0,fill=1)
+    c.setFillColorRGB(.12,.18,.22)
+    c.setFont("Helvetica-Bold",13)
+    c.drawString(25*mm,36*mm,"PROJETO PLANIMÉTRICO")
     if visible(p,"north"):
-        x,y=divider-8*mm,h-39*mm
-        c.drawCentredString(x,y+12*mm,"N")
-        c.line(x,y,x,y+10*mm)
-        c.line(x,y+10*mm,x-2*mm,y+6*mm)
-        c.line(x,y+10*mm,x+2*mm,y+6*mm)
+        x=min(divider-10*mm,max(pt[0] for pt in pts)+15*mm)
+        y=min(h-30*mm,max(pt[1] for pt in pts)+12*mm)
+        c.setStrokeColorRGB(.12,.18,.22)
+        c.setFillColorRGB(.12,.18,.22)
+        c.setLineWidth(.8)
+        c.setFont("Helvetica-Bold",12)
+        c.drawCentredString(x,y+15*mm,"N")
+        arrow=c.beginPath()
+        arrow.moveTo(x,y+12*mm)
+        arrow.lineTo(x-3.5*mm,y)
+        arrow.lineTo(x,y+3*mm)
+        arrow.close()
+        c.drawPath(arrow,fill=1,stroke=1)
+        arrow=c.beginPath()
+        arrow.moveTo(x,y+12*mm)
+        arrow.lineTo(x+3.5*mm,y)
+        arrow.lineTo(x,y+3*mm)
+        arrow.close()
+        c.setFillColorRGB(1,1,1)
+        c.drawPath(arrow,fill=1,stroke=1)
+        c.setFillColorRGB(.15,.20,.23)
         c.setFont("Helvetica",9)
-        c.drawString(20*mm,22*mm,f"Escala 1:{scale}  |  Norte de quadrícula")
-        # Barra gráfica com comprimento físico correspondente à escala.
+        c.drawString(25*mm,22*mm,f"Escala 1:{scale}  |  Norte de quadrícula")
         length=20*mm
         for i in range(4):
             c.setFillColorRGB(*((.15,.20,.23) if i%2==0 else (1,1,1)))
-            c.rect(20*mm+i*length/4,17*mm,length/4,2*mm,stroke=1,fill=1)
+            c.rect(25*mm+i*length/4,17*mm,length/4,2*mm,stroke=1,fill=1)
         c.setFillColorRGB(.15,.20,.23)
         c.setFont("Helvetica",6)
-        c.drawString(41*mm,17*mm,f"{scale*0.02:g} m")
+        c.drawString(46*mm,17*mm,f"{scale*0.02:g} m")
     left,right=divider,w-10*mm
     def begin_block(key):
         c.saveState()
