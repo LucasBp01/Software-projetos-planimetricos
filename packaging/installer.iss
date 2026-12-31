@@ -1,4 +1,4 @@
-#define AppVersion "0.1.0"
+﻿#define AppVersion "0.1.1"
 [Setup]
 AppId={{9D1EAA56-124C-46A7-93F1-79C2C69D056B}
 AppName=GeoToolkit Planimétrico
@@ -7,7 +7,7 @@ AppPublisher=GeoToolkit
 DefaultDirName={autopf}\GeoToolkit Planimetrico
 DefaultGroupName=GeoToolkit Planimétrico
 OutputDir={#OutputDir}
-OutputBaseFilename=GeoToolkit_Planimetrico_Setup_0.1.0
+OutputBaseFilename=GeoToolkit_Planimetrico_Setup_0.1.1
 Compression=lzma2
 SolidCompression=yes
 WizardStyle=modern

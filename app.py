@@ -457,4 +457,4 @@ class App(tk.Tk):
         messagebox.showinfo("Exportação","Planta.pdf e Memorial.pdf gerados.")
 
 if __name__=="__main__":
-    App().main()
+    App().mainloop()
