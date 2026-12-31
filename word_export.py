@@ -25,8 +25,23 @@ def export_memorial_docx(project,path):
         terms.add(project.owner)
     pattern=re.compile("("+"|".join(re.escape(t) for t in sorted(terms,key=len,reverse=True) if t)+")")
     sections=memorial_sections(project)
+    signature_next=False
     for text,heading in sections:
+        if text.strip() and set(text.strip())=={"_"}:
+            p=doc.add_paragraph()
+            p.alignment=WD_ALIGN_PARAGRAPH.CENTER
+            p.paragraph_format.space_before=Mm(30)
+            p.paragraph_format.space_after=Pt(2)
+            p.paragraph_format.keep_with_next=True
+            p.add_run("____________________________")
+            signature_next=True
+            continue
         p=doc.add_paragraph()
+        if signature_next:
+            p.alignment=WD_ALIGN_PARAGRAPH.CENTER
+            p.add_run(text)
+            signature_next=False
+            continue
         coordinate=bool(re.search(r"\s+E\s*=.*\s+N\s*=",text))
         if heading or coordinate:
             p.alignment=WD_ALIGN_PARAGRAPH.CENTER

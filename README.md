@@ -181,3 +181,10 @@ A aplicação dessas margens não certifica conformidade integral com a norma.
 e a revisão do memorial utilizados no PDF. **Exportar PDFs** continua a
 gerar a planta e o memorial em PDF. A opção **Exportar DXF** gera a planta
 CAD em metros. A exportação DWG direta ainda não está disponível.
+
+## Assinatura do memorial
+
+PDF e Word centralizam a linha e a identificação do responsável técnico.
+O bloco reserva 30 mm de espaço vertical antes da linha para aplicação
+de assinatura digital. O posicionamento final da assinatura depende
+do serviço utilizado.

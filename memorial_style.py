@@ -5,7 +5,7 @@ from reportlab.lib.pagesizes import A4
 from reportlab.lib.units import mm
 from reportlab.lib.enums import TA_CENTER, TA_JUSTIFY
 from reportlab.lib.styles import ParagraphStyle
-from reportlab.platypus import SimpleDocTemplate, Paragraph, Spacer, KeepTogether
+from reportlab.platypus import SimpleDocTemplate, Paragraph, Spacer, KeepTogether, HRFlowable
 
 def render_memorial(project,sections,path):
     doc=SimpleDocTemplate(str(path),pagesize=A4,leftMargin=30*mm,rightMargin=20*mm,
@@ -26,10 +26,22 @@ def render_memorial(project,sections,path):
     def emphasize(text):
         return "".join("<b>"+escape(part)+"</b>" if i%2 else escape(part)
                        for i,part in enumerate(pattern.split(text)))
+    centered=ParagraphStyle("signature",fontName="Times-Roman",fontSize=12,leading=15,
+                            alignment=TA_CENTER,spaceAfter=4)
     story=[]
     i=0
     while i<len(sections):
         text,is_heading=sections[i]
+        if text.strip() and set(text.strip())=={"_"} and i+1<len(sections):
+            preceding=[story.pop()] if story else []
+            story.append(KeepTogether(preceding+[
+                Spacer(1,30*mm),
+                HRFlowable(width=75*mm,thickness=.6,color="black",hAlign="CENTER"),
+                Spacer(1,2*mm),
+                Paragraph(escape(sections[i+1][0]),centered)
+            ]))
+            i+=2
+            continue
         if text=="MEMORIAL DESCRITIVO":
             story.append(Paragraph(escape(text),title))
         elif is_heading:
@@ -44,9 +56,6 @@ def render_memorial(project,sections,path):
         else:
             story.append(Paragraph(emphasize(text).replace("\n","<br/>"),body))
         i+=1
-    if len(story)>=3 and any("_" in t for t,_ in sections[-3:]):
-        last=story[-3:]
-        story=story[:-3]+[KeepTogether(last)]
     def footer(c,document):
         c.setFont("Helvetica",9)
         c.drawRightString(A4[0]-20*mm,13*mm,str(document.page))
