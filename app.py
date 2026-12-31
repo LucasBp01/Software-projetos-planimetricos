@@ -16,6 +16,7 @@ class App(tk.Tk):
         self.geometry("1040x740")
         self.project=sample()
         self.path=None
+        self.move_history=[]
         bar=ttk.Frame(self,padding=8)
         bar.pack(fill="x")
         for label,fn in [("Novo",self.new),("Abrir",self.open),("Salvar",self.save),
@@ -41,7 +42,7 @@ class App(tk.Tk):
         self.points.pack(fill="both",expand=True,pady=8)
         self.result=tk.StringVar()
         ttk.Label(geo,textvariable=self.result,wraplength=900).pack(anchor="w")
-        self.view=TerrainView(tabs,self.current_project,self.edit_vertex)
+        self.view=TerrainView(tabs,self.current_project,self.edit_vertex,self.move_vertex,lambda:self.run(self.undo_move))
         tabs.add(self.view,text="Mapa do terreno")
         tabs.bind("<<NotebookTabChanged>>",lambda e:self.run(self.refresh_view) if tabs.select()==str(self.view) else None)
         self.load_fields()
@@ -52,6 +53,40 @@ class App(tk.Tk):
     def refresh_view(self):
         self.collect()
         self.view.refresh()
+
+    def move_vertex(self,index,point):
+        vertices=self.project.vertices.copy()
+        if not 0<=index<len(vertices):
+            return
+        previous=vertices[index]
+        vertices[index]=point
+        candidate=replace(self.project,vertices=vertices)
+        try:
+            calculate(candidate)
+        except ValueError as e:
+            messagebox.showwarning("Contorno inválido",str(e),parent=self)
+            return
+        self.move_history.append((index,previous,point))
+        self.project=candidate
+        self.load_fields()
+        self.calc()
+
+    def undo_move(self):
+        self.collect()
+        if not self.move_history:
+            return
+        index,previous,current=self.move_history[-1]
+        if index>=len(self.project.vertices) or self.project.vertices[index]!=current:
+            self.move_history.clear()
+            messagebox.showinfo("Desfazer","O projeto foi alterado. Histórico de arraste encerrado.",parent=self)
+            return
+        vertices=self.project.vertices.copy()
+        vertices[index]=previous
+        self.project=replace(self.project,vertices=vertices)
+        self.move_history.pop()
+        self.load_fields()
+        self.view.sync()
+        self.calc()
 
     def edit_vertex(self,index):
         if index>=len(self.project.vertices):
@@ -108,6 +143,7 @@ class App(tk.Tk):
         if not messagebox.askyesno("Novo","Substituir os dados da tela por um projeto vazio?"):
             return
         self.project=Project()
+        self.move_history.clear()
         self.path=None
         self.load_fields()
 
@@ -115,6 +151,7 @@ class App(tk.Tk):
         path=filedialog.askopenfilename(filetypes=[("Projeto GeoToolkit","*.json")])
         if path:
             self.project=Project.load(path)
+            self.move_history.clear()
             self.path=path
             self.load_fields()
 
@@ -139,6 +176,7 @@ class App(tk.Tk):
                 return
         zone,points=project_points(features[index-1][1])
         self.collect()
+        self.move_history.clear()
         self.project.zone=zone
         self.project.vertices=[Vertex(f"P{i+1}",e,n) for i,(e,n) in enumerate(points)]
         self.load_fields()

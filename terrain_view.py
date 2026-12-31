@@ -1,12 +1,16 @@
 import tkinter as tk
 from tkinter import ttk
 import math
+from dataclasses import replace
 
 class TerrainView(ttk.Frame):
-    def __init__(self, parent, get_project, on_edit):
+    def __init__(self, parent, get_project, on_edit, on_move, on_undo):
         super().__init__(parent)
         self.get_project=get_project
         self.on_edit=on_edit
+        self.on_move=on_move
+        self.moving=None
+        self.preview=None
         self.scale=1
         self.center=(0,0)
         self.selected=None
@@ -16,7 +20,8 @@ class TerrainView(ttk.Frame):
         ttk.Button(tools,text="Atualizar",command=self.refresh).pack(side="left")
         ttk.Button(tools,text="Ajustar à tela",command=self.fit).pack(side="left",padx=5)
         ttk.Button(tools,text="Editar vértice",command=self.edit).pack(side="left")
-        ttk.Label(tools,text="Roda: zoom  |  Botão direito: mover  |  Clique: selecionar").pack(side="left",padx=12)
+        ttk.Button(tools,text="Desfazer arraste",command=on_undo).pack(side="left",padx=5)
+        ttk.Label(tools,text="Roda: zoom  |  Direita: mover  |  Arraste um vértice").pack(side="left",padx=12)
         self.canvas=tk.Canvas(self,background="#f4f6f2",highlightthickness=0)
         self.canvas.pack(fill="both",expand=True,pady=5)
         self.status=tk.StringVar(value="Atualize para visualizar o terreno.")
@@ -28,9 +33,15 @@ class TerrainView(ttk.Frame):
         self.canvas.bind("<ButtonPress-3>",self.start_drag)
         self.canvas.bind("<B3-Motion>",self.pan)
         self.canvas.bind("<Button-1>",self.select)
+        self.canvas.bind("<B1-Motion>",self.move_preview)
+        self.canvas.bind("<ButtonRelease-1>",self.finish_move)
+        self.canvas.bind("<Escape>",self.cancel_move)
+        self.canvas.configure(takefocus=True)
         self.canvas.bind("<Double-Button-1>",lambda e:self.edit())
         self.vertices=[]
     def refresh(self):
+        self.moving=None
+        self.preview=None
         self.vertices=list(self.get_project().vertices)
         self.selected=None
         self.fit()
@@ -54,16 +65,19 @@ class TerrainView(ttk.Frame):
         if not self.vertices:
             c.create_text(20,20,anchor="nw",text="Clique em Atualizar para carregar os vértices.")
             return
-        pts=[self.screen(v.e,v.n) for v in self.vertices]
+        vertices=self.vertices.copy()
+        if self.moving is not None and self.preview is not None:
+            vertices[self.moving]=self.preview
+        pts=[self.screen(v.e,v.n) for v in vertices]
         if len(pts)>=3:
             c.create_polygon(*[n for pt in pts for n in pt],fill="#d9e8d1",outline="#355e3b",width=2)
-        for i,(v,(x,y)) in enumerate(zip(self.vertices,pts)):
+        for i,(v,(x,y)) in enumerate(zip(vertices,pts)):
             color="#c55a16" if i==self.selected else "#245b38"
             c.create_oval(x-4,y-4,x+4,y+4,fill=color,outline=color)
             c.create_text(x+8,y-8,anchor="sw",text=v.name,fill=color)
         c.create_text(15,15,anchor="nw",text="N ↑",fill="#355e3b")
         if self.selected is not None and self.selected<len(self.vertices):
-            v=self.vertices[self.selected]
+            v=vertices[self.selected]
             self.status.set(f"{v.name}  |  E {v.e:.3f}  N {v.n:.3f}")
         else:
             self.status.set(f"{len(self.vertices)} vértices")
@@ -89,6 +103,38 @@ class TerrainView(ttk.Frame):
     def select(self,e):
         distances=[math.hypot(x-e.x,y-e.y) for x,y in (self.screen(v.e,v.n) for v in self.vertices)]
         self.selected=distances.index(min(distances)) if distances and min(distances)<18 else None
+        self.canvas.focus_set()
+        self.moving=self.selected
+        self.preview=self.vertices[self.selected] if self.selected is not None else None
+        self.draw()
+
+    def move_preview(self,e):
+        if self.moving is None:
+            return
+        east=self.center[0]+(e.x-self.canvas.winfo_width()/2)/self.scale
+        north=self.center[1]-(e.y-self.canvas.winfo_height()/2)/self.scale
+        self.preview=replace(self.vertices[self.moving],e=round(east,3),n=round(north,3))
+        self.draw()
+
+    def finish_move(self,e):
+        if self.moving is None:
+            return
+        index,point=self.moving,self.preview
+        self.moving=None
+        self.preview=None
+        if point and point!=self.vertices[index]:
+            self.on_move(index,point)
+        self.sync()
+
+    def sync(self):
+        self.vertices=list(self.get_project().vertices)
+        if self.selected is not None and self.selected>=len(self.vertices):
+            self.selected=None
+        self.draw()
+
+    def cancel_move(self,e=None):
+        self.moving=None
+        self.preview=None
         self.draw()
     def edit(self):
         if self.selected is not None:

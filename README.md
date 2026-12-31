@@ -56,3 +56,10 @@ desativar hachuras e cotas e definir a escala. A imagem é incorporada ao
 projeto JSON para facilitar o transporte. Ela é exibida como referência visual
 com proporção preservada, sem georreferenciamento. Escala vazia usa ajuste
 automático. Uma escala que não cabe na folha é recusada.
+
+## Arraste de vértices
+
+No **Mapa do terreno**, arraste um vértice com o botão esquerdo. O contorno
+é validado ao soltar. Pressione Escape durante o arraste para cancelar.
+**Desfazer arraste** restaura a última posição válida. As coordenadas são
+gravadas com precisão de milímetros durante o arraste.
