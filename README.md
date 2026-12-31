@@ -188,3 +188,20 @@ PDF e Word centralizam a linha e a identificação do responsável técnico.
 O bloco reserva 30 mm de espaço vertical antes da linha para aplicação
 de assinatura digital. O posicionamento final da assinatura depende
 do serviço utilizado.
+
+## Instalador Windows
+
+O instalador distribui o aplicativo com suas dependências, sem exigir Python
+no computador de destino. A instalação é por usuário e inclui desinstalador.
+
+Para gerar uma nova versão, instale Python, as dependências do projeto,
+PyInstaller e Inno Setup 6. Depois execute:
+
+```powershell
+python -m pip install -r requirements.txt
+python -m pip install pyinstaller
+.\packaging\build.ps1
+```
+
+O resultado fica em `build-installer/setup/`. É possível informar o caminho
+do compilador com o parâmetro `-InnoCompiler`.
