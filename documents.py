@@ -9,7 +9,23 @@ from words import distance_words, area_words
 def num(x, digits=2):
     return f"{x:,.{digits}f}".translate(str.maketrans({",":".",".":","}))
 
-def memorial_sections(p):
+def memorial_fingerprint(p):
+    import hashlib, json
+    from dataclasses import asdict
+    data={key:getattr(p,key) for key in ("title","owner","document","location","technician",
+                                        "registration","date","zone","hemisphere")}
+    data["vertices"]=[asdict(v) for v in p.vertices]
+    return hashlib.sha256(json.dumps(data,ensure_ascii=False,sort_keys=True).encode("utf-8")).hexdigest()
+
+def memorial_stale(p):
+    return bool(p.memorial_edit and p.memorial_fingerprint!=memorial_fingerprint(p))
+
+def memorial_sections(p,generated=False):
+    if not generated and p.memorial_edit and not memorial_stale(p):
+        return [(item["text"],item["heading"]) for item in p.memorial_edit]
+    return generated_sections(p)
+
+def generated_sections(p):
     area,per,sides=calculate(p)
     sections=[]
     def add(text,heading=False):

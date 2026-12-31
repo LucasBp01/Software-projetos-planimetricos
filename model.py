@@ -27,6 +27,8 @@ class Project:
     show_dimensions: bool = True
     plan_scale: int = 0
     sheet_size: str = "auto"
+    memorial_edit: list = field(default_factory=list)
+    memorial_fingerprint: str = ""
 
     @property
     def epsg(self):

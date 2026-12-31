@@ -8,7 +8,7 @@ from layout import SHEETS, suggest, resolve
 from terrain_view import TerrainView
 from model import Project, Vertex, sample, calculate
 from importer import read_kml, project_points
-from documents import memorial, plan, num, memorial_sections
+from documents import memorial, plan, num, memorial_sections, memorial_fingerprint, memorial_stale
 
 class App(tk.Tk):
     def __init__(self):
@@ -211,14 +211,38 @@ class App(tk.Tk):
         self.collect()
         sections=memorial_sections(self.project)
         win=tk.Toplevel(self)
-        win.title("Prévia do memorial")
+        win.title("Editor do memorial")
         win.geometry("760x600")
-        text=tk.Text(win,wrap="word",padx=20,pady=16,font=("Georgia",12))
+        win.transient(self)
+        win.grab_set()
+        notice="Separe parágrafos com uma linha vazia. Revise os valores antes de salvar."
+        if memorial_stale(self.project):
+            notice="Os dados mudaram. A prévia foi regenerada a partir do projeto."
+        ttk.Label(win,text=notice,padding=8,wraplength=700).pack(fill="x")
+        text=tk.Text(win,wrap="word",padx=20,pady=16,font=("Georgia",12),undo=True)
         text.pack(fill="both",expand=True)
-        for paragraph,heading in sections:
-            text.insert("end",paragraph+"\n\n","heading" if heading else ())
-        text.tag_configure("heading",font=("Georgia",12,"bold"))
-        text.configure(state="disabled")
+        def populate(items):
+            text.delete("1.0","end")
+            text.insert("1.0","\n\n".join(t for t,_ in items))
+        populate(sections)
+        def restore():
+            if messagebox.askyesno("Restaurar","Substituir a edição pelo texto gerado?",parent=win):
+                populate(memorial_sections(self.project,generated=True))
+        def save_edit():
+            paragraphs=[v.strip() for v in text.get("1.0","end").split("\n\n") if v.strip()]
+            if not paragraphs:
+                messagebox.showwarning("Memorial","O texto está vazio.",parent=win)
+                return
+            headings={"MEMORIAL DESCRITIVO","LIMITES E CONFRONTAÇÕES"}
+            self.project.memorial_edit=[{"text":v,"heading":v in headings or v.startswith("DESCRIÇÃO DO PERÍMETRO")}
+                                        for v in paragraphs]
+            self.project.memorial_fingerprint=memorial_fingerprint(self.project)
+            win.destroy()
+        bar=ttk.Frame(win,padding=8)
+        bar.pack(fill="x")
+        ttk.Button(bar,text="Restaurar texto gerado",command=restore).pack(side="left")
+        ttk.Button(bar,text="Cancelar",command=win.destroy).pack(side="right")
+        ttk.Button(bar,text="Salvar edição",command=save_edit).pack(side="right",padx=5)
 
     def sheet_settings(self):
         self.collect()
@@ -298,6 +322,10 @@ class App(tk.Tk):
     def export(self):
         self.collect()
         calculate(self.project)
+        if memorial_stale(self.project):
+            if not messagebox.askyesno("Memorial desatualizado",
+                    "Os dados mudaram. Exportar o memorial regenerado?",parent=self):
+                return
         folder=filedialog.askdirectory(title="Pasta dos PDFs")
         if not folder:
             return

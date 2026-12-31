@@ -67,8 +67,7 @@ gravadas com precisão de milímetros durante o arraste.
 ## Prévia e valores por extenso
 
 **Prévia do memorial** exibe o mesmo conteúdo usado na exportação PDF.
-Áreas, perímetro e distâncias incluem valores por extenso. A prévia é
-somente para leitura e acompanha os dados atuais do projeto.
+Áreas, perímetro e distâncias incluem valores por extenso. A prévia permite editar parágrafos e salvar a revisão no projeto.
 
 ## Formatos e escala da planta
 
@@ -92,3 +91,11 @@ a leitura. Escalas que não cabem são recusadas. Os formatos são horizontais.
 ajuste à janela e exportação. As cotas tentam posições externas alternativas
 para reduzir colisões entre rótulos e nomes dos vértices. Contornos muito
 densos ainda exigem conferência visual.
+
+
+## Edição do memorial
+
+Em **Prévia do memorial**, edite o texto e salve a edição. O projeto JSON
+preserva a revisão. Alterações nos dados do imóvel, nos vértices ou nas
+confrontações tornam a revisão desatualizada. Nesse caso, a exportação
+solicita confirmação para usar o texto regenerado.
