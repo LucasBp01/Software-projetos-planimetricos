@@ -93,7 +93,7 @@ def interior_label(c,points,p,area,per,number):
     # Choose a horizontal span inside the polygon near its middle.
     ys=[y for _,y in points]
     middle=(min(ys)+max(ys))/2
-    lines=[p.owner or p.title,f"Área = {number(area)} m²",f"Perímetro = {number(per)} m"]
+    lines=[(p.owner or p.title).upper(),f"ÁREA = {number(area)} m²",f"PERÍMETRO = {number(per)} m"]
     width=max(stringWidth(t,"Helvetica",8) for t in lines)+4*mm
     choices=[]
     for step in range(1,40):
