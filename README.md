@@ -164,3 +164,13 @@ A planta inclui moldura dupla, identificação circular dos vértices,
 cotas em tom distinto, barra de escala gráfica e linhas alternadas no quadro.
 A imagem aérea é enquadrada com borda e proporção preservada. O memorial
 mantém o bloco final de assinatura junto à data quando possível.
+
+## Margens de apresentação
+
+A moldura da planta segue as margens da Tabela 4 da ABNT NBR 16752:2020
+para A0 a A3: 20 mm à esquerda e 10 mm nos demais lados. A linha da moldura
+usa 1,0 mm em A0/A1 e 0,7 mm em A2/A3. O editor respeita esses limites.
+
+O memorial A4 adota 30 mm à esquerda e no topo e 20 mm à direita e embaixo,
+como modelo de anverso. Exigências específicas do órgão receptor podem variar.
+A aplicação dessas margens não certifica conformidade integral com a norma.

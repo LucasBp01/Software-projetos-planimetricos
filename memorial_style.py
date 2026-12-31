@@ -8,8 +8,8 @@ from reportlab.lib.styles import ParagraphStyle
 from reportlab.platypus import SimpleDocTemplate, Paragraph, Spacer, KeepTogether
 
 def render_memorial(project,sections,path):
-    doc=SimpleDocTemplate(str(path),pagesize=A4,leftMargin=25*mm,rightMargin=25*mm,
-                          topMargin=25*mm,bottomMargin=22*mm,title="Memorial descritivo")
+    doc=SimpleDocTemplate(str(path),pagesize=A4,leftMargin=30*mm,rightMargin=20*mm,
+                          topMargin=30*mm,bottomMargin=20*mm,title="Memorial descritivo")
     body=ParagraphStyle("body",fontName="Times-Roman",fontSize=12,leading=16,
                         alignment=TA_JUSTIFY,spaceAfter=9)
     heading=ParagraphStyle("heading",fontName="Times-Bold",fontSize=12,leading=16,
@@ -49,5 +49,5 @@ def render_memorial(project,sections,path):
         story=story[:-3]+[KeepTogether(last)]
     def footer(c,document):
         c.setFont("Helvetica",9)
-        c.drawRightString(A4[0]-25*mm,13*mm,str(document.page))
+        c.drawRightString(A4[0]-20*mm,13*mm,str(document.page))
     doc.build(story,onFirstPage=footer,onLaterPages=footer)

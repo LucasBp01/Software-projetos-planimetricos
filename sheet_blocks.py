@@ -16,7 +16,7 @@ def blocks(project):
     n=min(8,len(project.vertices))
     table_height=16+10*n+(5 if len(project.vertices)>8 else 0)
     result={"table":(left+2,top-table_height,174,table_height),
-            "stamp":(left,12,178,72)}
+            "stamp":(left,10,180,74)}
     if project.aerial_image:
         result["image"]=(left+2,h-114,174,96)
     return {k:v for k,v in result.items() if visible(project,k)}
@@ -40,7 +40,7 @@ def validate_offsets(project):
              (max(ns)-min(ns))*1000/scale+18)
     boxes=[(k,moved_box(project,k,v)) for k,v in blocks(project).items()]
     for key,(x,y,w,h) in boxes:
-        if x<12 or y<12 or x+w>width-12 or y+h>height-12:
+        if x<20 or y<10 or x+w>width-10 or y+h>height-10:
             raise ValueError("Um bloco ultrapassa a margem da folha: "+key)
     for key,a in boxes:
         b=drawing

@@ -67,13 +67,12 @@ def draw_sheet(p,path,area,per,sides,number):
     c=canvas.Canvas(str(path),pagesize=(w,h))
     c.setTitle(p.title)
     c.setStrokeColorRGB(.18,.25,.28)
-    c.setLineWidth(.8)
-    c.rect(12*mm,12*mm,w-24*mm,h-24*mm)
-    c.setLineWidth(.35)
-    c.rect(14*mm,14*mm,w-28*mm,h-28*mm)
-    c.setLineWidth(.8)
+    # NBR 16752:2020, Tabela 4, formatos A0 a A3.
+    c.setLineWidth(1.0 if sheet in ("A0","A1") else .7)
+    c.rect(20*mm,10*mm,w-30*mm,h-20*mm)
     divider=w-190*mm
-    c.line(divider,12*mm,divider,h-12*mm)
+    c.setLineWidth(.5)
+    c.line(divider,10*mm,divider,h-10*mm)
     c.setFont("Helvetica-Bold",13)
     c.drawString(20*mm,h-24*mm,"PLANTA PLANIMÉTRICA")
     c.setFont("Helvetica",9)
@@ -133,7 +132,7 @@ def draw_sheet(p,path,area,per,sides,number):
         c.setFillColorRGB(.15,.20,.23)
         c.setFont("Helvetica",6)
         c.drawString(41*mm,17*mm,f"{scale*0.02:g} m")
-    left,right=divider,w-12*mm
+    left,right=divider,w-10*mm
     def begin_block(key):
         c.saveState()
         dx,dy=p.sheet_offsets.get(key,(0,0))
@@ -156,7 +155,7 @@ def draw_sheet(p,path,area,per,sides,number):
         end_block()
     if visible(p,"stamp"):
         begin_block("stamp")
-        stamp(c,left,12*mm,right-left,72*mm,p,area,per,scale,sheet,number)
+        stamp(c,left,10*mm,right-left,74*mm,p,area,per,scale,sheet,number)
         end_block()
     if not visible(p,"table"):
         c.save()
