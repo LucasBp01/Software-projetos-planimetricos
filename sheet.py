@@ -8,6 +8,7 @@ from reportlab.pdfgen import canvas
 from reportlab.pdfbase.pdfmetrics import stringWidth
 from layout import SHEETS, drawing_box, resolve
 from label_layout import place_dimensions
+from sheet_blocks import validate_offsets
 
 def dimension_geometry(points, offset):
     signed=sum(a[0]*b[1]-b[0]*a[1] for a,b in zip(points,points[1:]+points[:1]))
@@ -59,6 +60,7 @@ def hatch(c,path,w,h):
     c.restoreState()
 
 def draw_sheet(p,path,area,per,sides,number):
+    validate_offsets(p)
     sheet,scale=resolve(p)
     w,h=(v*mm for v in SHEETS[sheet])
     c=canvas.Canvas(str(path),pagesize=(w,h))
@@ -105,14 +107,23 @@ def draw_sheet(p,path,area,per,sides,number):
     c.setFont("Helvetica",9)
     c.drawString(20*mm,18*mm,f"Escala 1:{scale}  |  Norte de quadrícula")
     left,right=divider,w-12*mm
+    def begin_block(key):
+        c.saveState()
+        dx,dy=p.sheet_offsets.get(key,(0,0))
+        c.translate(dx*mm,dy*mm)
+    def end_block():
+        c.restoreState()
     table_top=h-22*mm
     if p.aerial_image:
+        begin_block("image")
         image=ImageReader(io.BytesIO(base64.b64decode(p.aerial_image)))
         c.drawImage(image,left+4*mm,h-82*mm,right-left-8*mm,60*mm,
                     preserveAspectRatio=True,anchor="c",mask="auto")
         c.setFont("Helvetica",8)
         c.drawString(left+4*mm,h-87*mm,"Imagem de localização")
+        end_block()
         table_top=h-97*mm
+    begin_block("table")
     c.setFont("Helvetica-Bold",11)
     c.drawString(left+4*mm,table_top,"QUADRO DE COORDENADAS")
     y=table_top-8*mm
@@ -136,6 +147,8 @@ def draw_sheet(p,path,area,per,sides,number):
         y-=5*mm
     if len(sides)>8:
         c.drawString(left+4*mm,y,"Continuação no quadro anexo.")
+    end_block()
+    begin_block("stamp")
     top=84*mm
     c.line(left,top,right,top)
     c.setFont("Helvetica-Bold",11)
@@ -159,6 +172,7 @@ def draw_sheet(p,path,area,per,sides,number):
         c.setFont("Helvetica",size)
         c.drawString(left+4*mm,y-3.5*mm,value)
         y-=9*mm
+    end_block()
     c.showPage()
     def header():
         c.setFont("Helvetica-Bold",14)

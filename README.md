@@ -113,3 +113,11 @@ básicas e não certificam a precisão do levantamento.
 preservando as coordenadas UTM. As camadas TERRENO, VERTICES, COTAS e
 TEXTOS podem ser editadas no CAD. O referencial é identificado no desenho.
 A altura dos textos usa a escala de folha selecionada.
+
+## Editor visual da prancha
+
+**Editor da prancha** permite arrastar os quadros, o carimbo e a imagem
+quando presente. **Aplicar** salva as posições no projeto. **Restaurar**
+recupera a disposição padrão. O editor verifica margens e sobreposição
+entre blocos e com a região do terreno. Consulte a prévia de impressão
+para conferir a composição final.

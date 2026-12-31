@@ -29,6 +29,7 @@ class Project:
     sheet_size: str = "auto"
     memorial_edit: list = field(default_factory=list)
     memorial_fingerprint: str = ""
+    sheet_offsets: dict = field(default_factory=dict)
 
     @property
     def epsg(self):
