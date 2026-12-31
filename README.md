@@ -85,3 +85,10 @@ e deve ser conferida na prévia do PDF.
 Textos e linhas são dimensionados em unidades de impressão. As cotas acompanham
 a geometria na escala escolhida e usam tamanhos de letra limitados para manter
 a leitura. Escalas que não cabem são recusadas. Os formatos são horizontais.
+
+## Prévia de impressão
+
+**Prévia da planta** abre o PDF gerado, com navegação entre páginas, zoom,
+ajuste à janela e exportação. As cotas tentam posições externas alternativas
+para reduzir colisões entre rótulos e nomes dos vértices. Contornos muito
+densos ainda exigem conferência visual.

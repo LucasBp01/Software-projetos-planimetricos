@@ -22,7 +22,7 @@ class App(tk.Tk):
         bar.pack(fill="x")
         for label,fn in [("Novo",self.new),("Abrir",self.open),("Salvar",self.save),
                          ("Importar KML/KMZ",self.import_kml),("Calcular",self.calc),
-                         ("Prévia do memorial",self.preview_memorial),("Folha",self.sheet_settings),("Exportar PDFs",self.export)]:
+                         ("Prévia da planta",self.preview_plan),("Prévia do memorial",self.preview_memorial),("Folha",self.sheet_settings),("Exportar PDFs",self.export)]:
             ttk.Button(bar,text=label,command=lambda f=fn:self.run(f)).pack(side="left",padx=3)
         tabs=ttk.Notebook(self)
         tabs.pack(fill="both",expand=True,padx=10,pady=8)
@@ -187,6 +187,25 @@ class App(tk.Tk):
         area,per,sides=calculate(self.project)
         self.result.set(f"Área {num(area)} m² | Perímetro {num(per)} m | "+
                         " • ".join(f"{s['a'].name}–{s['b'].name}: {s['gms']}, {num(s['distance'])} m" for s in sides))
+
+    def preview_plan(self):
+        import tempfile
+        from pathlib import Path
+        from print_preview import PrintPreview
+        self.collect()
+        calculate(self.project)
+        folder=tempfile.TemporaryDirectory(prefix="geotoolkit_preview_")
+        try:
+            path=Path(folder.name)/"Planta.pdf"
+            plan(self.project,path)
+            win=PrintPreview(self,path,lambda:self.run(self.export))
+            def cleanup(event):
+                if event.widget is win:
+                    folder.cleanup()
+            win.bind("<Destroy>",cleanup,add="+")
+        except Exception:
+            folder.cleanup()
+            raise
 
     def preview_memorial(self):
         self.collect()

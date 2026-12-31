@@ -1,3 +1,4 @@
 reportlab
 pyproj
 Pillow
+pymupdf>=1.24

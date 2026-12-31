@@ -7,6 +7,7 @@ from reportlab.lib.utils import simpleSplit, ImageReader
 from reportlab.pdfgen import canvas
 from reportlab.pdfbase.pdfmetrics import stringWidth
 from layout import SHEETS, drawing_box, resolve
+from label_layout import place_dimensions
 
 def dimension_geometry(points, offset):
     signed=sum(a[0]*b[1]-b[0]*a[1] for a,b in zip(points,points[1:]+points[:1]))
@@ -28,22 +29,25 @@ def draw_dimensions(c,points,sides,number):
     c.setStrokeColorRGB(.28,.34,.40)
     c.setFillColorRGB(.12,.19,.25)
     c.setLineWidth(.45)
-    for i,(a,b,(nx,ny),angle) in enumerate(dimension_geometry(points,5*mm)):
+    geometry=dimension_geometry(points,5*mm)
+    labels=[number(side["distance"])+" m" for side in sides]
+    placements=place_dimensions(points,geometry,labels,[side["a"].name for side in sides])
+    for i in range(len(points)):
+        a,b,(nx,ny),angle,x,y,score=placements[i]
         p,q=points[i],points[(i+1)%len(points)]
         for original,end in [(p,a),(q,b)]:
             c.line(original[0]+nx*1.5*mm,original[1]+ny*1.5*mm,
                    end[0]+nx*1.5*mm,end[1]+ny*1.5*mm)
         c.line(*a,*b)
-        for x,y in (a,b):
-            c.line(x-1.1*mm,y-1.1*mm,x+1.1*mm,y+1.1*mm)
-        length=math.hypot(b[0]-a[0],b[1]-a[1])
-        font=min(8,max(6.5,length/(4*mm)*8))
+        for xx,yy in (a,b):
+            c.line(xx-1.1*mm,yy-1.1*mm,xx+1.1*mm,yy+1.1*mm)
         c.saveState()
-        c.translate((a[0]+b[0])/2+nx*2*mm,(a[1]+b[1])/2+ny*2*mm)
+        c.translate(x,y)
         c.rotate(angle)
-        c.setFont("Helvetica",font)
-        c.drawCentredString(0,0,number(sides[i]["distance"])+" m")
+        c.setFont("Helvetica",8)
+        c.drawCentredString(0,0,labels[i])
         c.restoreState()
+
 
 def hatch(c,path,w,h):
     c.saveState()
