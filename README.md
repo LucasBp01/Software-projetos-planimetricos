@@ -150,3 +150,10 @@ P3;208000;9635010;Vizinho
 Também são aceitos arquivos separados por tabulação, vírgula ou espaços.
 Sem cabeçalho, a ordem é código, E, N e confrontante opcional. Em CSV
 separado por vírgula, use ponto decimal. Confira o fuso do projeto após importar.
+
+## Acabamento visual
+
+A planta usa quadro integrado com células, carimbo dividido em campos,
+identificação interna do imóvel e imagem de localização ampliada.
+O memorial usa texto justificado, títulos centralizados, bloco de
+coordenadas e destaques tipográficos. A imagem permanece uma referência visual.

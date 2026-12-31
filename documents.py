@@ -49,31 +49,8 @@ def generated_sections(p):
     return sections
 
 def memorial(p,path):
-    c=canvas.Canvas(str(path),pagesize=A4)
-    w,h=A4
-    y=h-55
-    page=1
-    def footer():
-        c.setFont("Helvetica",9)
-        c.drawRightString(w-48,30,str(page))
-    for text,heading in memorial_sections(p):
-        font="Times-Bold" if heading else "Times-Roman"
-        size=14 if text=="MEMORIAL DESCRITIVO" else 12
-        for line in simpleSplit(text,font,size,w-110):
-            if y<60:
-                footer()
-                c.showPage()
-                page+=1
-                y=h-55
-            c.setFont(font,size)
-            if text=="MEMORIAL DESCRITIVO":
-                c.drawCentredString(w/2,y,line)
-            else:
-                c.drawString(55,y,line)
-            y-=size*1.4
-        y-=8
-    footer()
-    c.save()
+    from memorial_style import render_memorial
+    render_memorial(p,memorial_sections(p),path)
 
 def plan(p,path):
     from sheet import draw_sheet
