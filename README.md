@@ -106,3 +106,10 @@ O botão **Validar** compara medidas de quadrícula e geodésicas no
 elipsoide do referencial, informa convergência meridiana e fator de escala
 por vértice e permite salvar o relatório TXT. Os avisos são verificações
 básicas e não certificam a precisão do levantamento.
+
+## Exportação DXF
+
+**Exportar DXF** gera um desenho R2010 em metros no espaço do modelo,
+preservando as coordenadas UTM. As camadas TERRENO, VERTICES, COTAS e
+TEXTOS podem ser editadas no CAD. O referencial é identificado no desenho.
+A altura dos textos usa a escala de folha selecionada.

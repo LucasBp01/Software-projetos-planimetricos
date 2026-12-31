@@ -22,7 +22,7 @@ class App(tk.Tk):
         bar.pack(fill="x")
         for i,(label,fn) in enumerate([("Novo",self.new),("Abrir",self.open),("Salvar",self.save),
                          ("Importar KML/KMZ",self.import_kml),("Calcular",self.calc),("Validar",self.validate_topography),
-                         ("Prévia da planta",self.preview_plan),("Prévia do memorial",self.preview_memorial),("Folha",self.sheet_settings),("Exportar PDFs",self.export)]):
+                         ("Prévia da planta",self.preview_plan),("Prévia do memorial",self.preview_memorial),("Folha",self.sheet_settings),("Exportar DXF",self.export_cad),("Exportar PDFs",self.export)]):
             ttk.Button(bar,text=label,command=lambda f=fn:self.run(f)).grid(row=i//5,column=i%5,sticky="ew",padx=3,pady=2)
         for column in range(5):
             bar.columnconfigure(column,weight=1)
@@ -339,6 +339,15 @@ class App(tk.Tk):
             except ValueError as e:
                 messagebox.showerror("Escala",str(e),parent=win)
         ttk.Button(frame,text="Aplicar",command=apply).pack(fill="x",pady=(12,0))
+
+    def export_cad(self):
+        from cad_export import export_dxf
+        self.collect()
+        calculate(self.project)
+        path=filedialog.asksaveasfilename(defaultextension=".dxf",filetypes=[("CAD DXF","*.dxf")])
+        if path:
+            export_dxf(self.project,path)
+            messagebox.showinfo("DXF","Arquivo exportado em coordenadas UTM, em metros.")
 
     def export(self):
         self.collect()
