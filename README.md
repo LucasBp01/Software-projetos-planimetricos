@@ -157,3 +157,10 @@ A planta usa quadro integrado com células, carimbo dividido em campos,
 identificação interna do imóvel e imagem de localização ampliada.
 O memorial usa texto justificado, títulos centralizados, bloco de
 coordenadas e destaques tipográficos. A imagem permanece uma referência visual.
+
+### Refinamento gráfico
+
+A planta inclui moldura dupla, identificação circular dos vértices,
+cotas em tom distinto, barra de escala gráfica e linhas alternadas no quadro.
+A imagem aérea é enquadrada com borda e proporção preservada. O memorial
+mantém o bloco final de assinatura junto à data quando possível.

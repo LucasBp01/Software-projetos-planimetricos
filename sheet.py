@@ -28,8 +28,8 @@ def dimension_geometry(points, offset):
     return result
 
 def draw_dimensions(c,points,sides,number):
-    c.setStrokeColorRGB(.28,.34,.40)
-    c.setFillColorRGB(.12,.19,.25)
+    c.setStrokeColorRGB(.76,.34,.12)
+    c.setFillColorRGB(.32,.16,.06)
     c.setLineWidth(.45)
     geometry=dimension_geometry(points,5*mm)
     labels=[number(side["distance"])+" m" for side in sides]
@@ -54,9 +54,9 @@ def draw_dimensions(c,points,sides,number):
 def hatch(c,path,w,h):
     c.saveState()
     c.clipPath(path,stroke=0,fill=0)
-    c.setStrokeColorRGB(.72,.78,.73)
+    c.setStrokeColorRGB(.72,.72,.72)
     c.setLineWidth(.35)
-    for x in range(-math.ceil(h),math.ceil(w),24):
+    for x in range(-math.ceil(h),math.ceil(w),32):
         c.line(x,0,x+h,h)
     c.restoreState()
 
@@ -69,6 +69,9 @@ def draw_sheet(p,path,area,per,sides,number):
     c.setStrokeColorRGB(.18,.25,.28)
     c.setLineWidth(.8)
     c.rect(12*mm,12*mm,w-24*mm,h-24*mm)
+    c.setLineWidth(.35)
+    c.rect(14*mm,14*mm,w-28*mm,h-28*mm)
+    c.setLineWidth(.8)
     divider=w-190*mm
     c.line(divider,12*mm,divider,h-12*mm)
     c.setFont("Helvetica-Bold",13)
@@ -100,11 +103,20 @@ def draw_sheet(p,path,area,per,sides,number):
     if visible(p,"terrain"):
         interior_label(c,pts,p,area,per,number)
     if visible(p,"vertices"):
-        c.setFillColorRGB(.12,.19,.25)
-        c.setFont("Helvetica-Bold",9)
+        c.setFont("Helvetica-Bold",8)
+        centroid=(sum(x for x,y in pts)/len(pts),sum(y for x,y in pts)/len(pts))
         for (x,y),v in zip(pts,p.vertices):
+            dx,dy=x-centroid[0],y-centroid[1]
+            length=math.hypot(dx,dy) or 1
+            lx,ly=x+dx/length*5*mm,y+dy/length*5*mm
+            c.setStrokeColorRGB(.16,.22,.26)
+            c.setFillColorRGB(1,1,1)
+            radius=max(3*mm,stringWidth(v.name,"Helvetica-Bold",8)/2+mm)
+            c.line(x,y,lx,ly)
+            c.circle(lx,ly,radius,stroke=1,fill=1)
+            c.setFillColorRGB(.12,.18,.22)
+            c.drawCentredString(lx,ly-2.7,v.name)
             c.circle(x,y,1.5,stroke=0,fill=1)
-            c.drawString(x+3*mm,y+2*mm,v.name)
     if visible(p,"north"):
         x,y=divider-8*mm,h-39*mm
         c.drawCentredString(x,y+12*mm,"N")
@@ -112,7 +124,15 @@ def draw_sheet(p,path,area,per,sides,number):
         c.line(x,y+10*mm,x-2*mm,y+6*mm)
         c.line(x,y+10*mm,x+2*mm,y+6*mm)
         c.setFont("Helvetica",9)
-        c.drawString(20*mm,18*mm,f"Escala 1:{scale}  |  Norte de quadrícula")
+        c.drawString(20*mm,22*mm,f"Escala 1:{scale}  |  Norte de quadrícula")
+        # Barra gráfica com comprimento físico correspondente à escala.
+        length=20*mm
+        for i in range(4):
+            c.setFillColorRGB(*((.15,.20,.23) if i%2==0 else (1,1,1)))
+            c.rect(20*mm+i*length/4,17*mm,length/4,2*mm,stroke=1,fill=1)
+        c.setFillColorRGB(.15,.20,.23)
+        c.setFont("Helvetica",6)
+        c.drawString(41*mm,17*mm,f"{scale*0.02:g} m")
     left,right=divider,w-12*mm
     def begin_block(key):
         c.saveState()

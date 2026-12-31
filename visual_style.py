@@ -25,6 +25,10 @@ def schedule(c,left,top,width,vertices,sides,number):
     c.setLineWidth(.55)
     c.setFillColorRGB(.92,.94,.95)
     c.rect(left,top-title_h,width,title_h,fill=1,stroke=0)
+    for row in range(rows):
+        if row%2==0:
+            c.setFillColorRGB(.97,.975,.98)
+            c.rect(left,top-title_h-head_h-(row+1)*row_h,width,row_h,fill=1,stroke=0)
     c.rect(left,bottom,width,top-bottom,fill=0,stroke=1)
     c.setFillColorRGB(0,0,0)
     c.setFont("Helvetica-Bold",9)
@@ -40,10 +44,10 @@ def schedule(c,left,top,width,vertices,sides,number):
     for s in sides[:8]:
         values=[s["a"].name,f"{s['a'].e:.3f}",f"{s['a'].n:.3f}",s["b"].name,
                 s["gms"],number(s["distance"]),s["a"].neighbor or "A informar"]
-        c.setFont("Helvetica",6.5)
+        c.setFont("Helvetica",7)
         for i,value in enumerate(values):
             if i==6:
-                lines=fit_lines(value,xs[i+1]-xs[i]-2*mm,size=6.5)
+                lines=fit_lines(value,xs[i+1]-xs[i]-2*mm,size=7)
                 for j,line in enumerate(lines):
                     c.drawString(xs[i]+mm,y-(3.8+j*3)*mm,line)
             else:

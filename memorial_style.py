@@ -44,6 +44,9 @@ def render_memorial(project,sections,path):
         else:
             story.append(Paragraph(emphasize(text).replace("\n","<br/>"),body))
         i+=1
+    if len(story)>=3 and any("_" in t for t,_ in sections[-3:]):
+        last=story[-3:]
+        story=story[:-3]+[KeepTogether(last)]
     def footer(c,document):
         c.setFont("Helvetica",9)
         c.drawRightString(A4[0]-25*mm,13*mm,str(document.page))
